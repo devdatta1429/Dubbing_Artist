@@ -2,49 +2,16 @@
 from faster_whisper import WhisperModel
 from pathlib import Path
 import json
-import os
 
 class Transcriber:
     def __init__(self, model_size="base"):
         self.model = WhisperModel(model_size, device="cpu", compute_type="int8")
-        self.hf_token = os.getenv("HF_TOKEN")
-        self.pipeline = None
-        
-        if self.hf_token:
-            try:
-                from pyannote.audio import Pipeline
-                print("Initializing Pyannote Speaker Diarization...")
-                self.pipeline = Pipeline.from_pretrained(
-                    "pyannote/speaker-diarization-3.1",
-                    use_auth_token=self.hf_token
-                )
-            except Exception as e:
-                print(f"Warning: Failed to load Pyannote Pipeline: {e}")
-                self.pipeline = None
-
-    def _get_speaker_for_time(self, diarization, start_time, end_time):
-        """Finds the dominant speaker in a given time window."""
-        if not diarization:
-            return "SPEAKER_00"
-            
-        # Find all speakers in this window
-        speakers = {}
-        for turn, _, speaker in diarization.itertracks(yield_label=True):
-            # Calculate overlap
-            overlap_start = max(start_time, turn.start)
-            overlap_end = min(end_time, turn.end)
-            if overlap_start < overlap_end:
-                overlap_duration = overlap_end - overlap_start
-                speakers[speaker] = speakers.get(speaker, 0) + overlap_duration
-                
-        if not speakers:
-            return "SPEAKER_00"
-            
-        # Return speaker with most overlap
-        return max(speakers, key=speakers.get)
 
     def transcribe(self, audio_path: Path, output_json_path: Path):
-        """Transcribes the audio, runs diarization (if available), and saves to nested JSON."""
+        """
+        Transcribes the audio with Whisper, performs semantic segment merging,
+        assigns single speaker SPEAKER_00, and saves to nested JSON.
+        """
         print("Transcribing audio with Whisper...")
         segments, info = self.model.transcribe(
             str(audio_path), 
@@ -53,37 +20,53 @@ class Transcriber:
             vad_parameters=dict(min_silence_duration_ms=500)
         )
         
-        # Run diarization if pipeline is loaded
-        diarization = None
-        if self.pipeline:
-            print("Running Pyannote Speaker Diarization...")
-            try:
-                import torch
-                # Suppress FutureWarning from torch.load used by Pyannote
-                import warnings
-                with warnings.catch_warnings():
-                    warnings.simplefilter("ignore", category=FutureWarning)
-                    diarization = self.pipeline(str(audio_path))
-            except Exception as e:
-                print(f"Diarization failed: {e}")
-                diarization = None
+        raw_segments = list(segments)
+        merged_segments = []
+        
+        if raw_segments:
+            curr_start = raw_segments[0].start
+            curr_end = raw_segments[0].end
+            curr_text = raw_segments[0].text.strip()
+            
+            for i in range(1, len(raw_segments)):
+                next_seg = raw_segments[i]
+                silence = next_seg.start - curr_end
+                duration = curr_end - curr_start
+                ends_with_punc = curr_text.endswith(('.', '!', '?'))
+                
+                # Semantic merge rules: close if sentence ends, silence > 0.5s, or duration > 8.0s
+                if ends_with_punc or silence > 0.5 or duration > 8.0:
+                    merged_segments.append({
+                        "start": curr_start,
+                        "end": curr_end,
+                        "text": curr_text
+                    })
+                    curr_start = next_seg.start
+                    curr_end = next_seg.end
+                    curr_text = next_seg.text.strip()
+                else:
+                    curr_end = next_seg.end
+                    curr_text += " " + next_seg.text.strip()
+            
+            # Finalize the last accumulated segment
+            merged_segments.append({
+                "start": curr_start,
+                "end": curr_end,
+                "text": curr_text
+            })
         
         result = []
         segment_id = 1
-        for segment in segments:
-            # Determine speaker ID
-            speaker_id = self._get_speaker_for_time(diarization, segment.start, segment.end)
-            
+        for seg in merged_segments:
             result.append({
                 "segment_id": segment_id,
-                "start": segment.start,
-                "end": segment.end,
-                "duration": segment.end - segment.start,
-                "source_text": segment.text.strip(),
+                "start": seg["start"],
+                "end": seg["end"],
+                "duration": seg["end"] - seg["start"],
+                "source_text": seg["text"],
                 "translated_text": "",
                 "speaker": {
-                    "id": speaker_id,
-                    "gender": "unknown" # Filled by ReferenceExtractor
+                    "id": "SPEAKER_00"
                 },
                 "voice_reference": "", # Filled by ReferenceExtractor
                 "tts": {
@@ -96,7 +79,9 @@ class Transcriber:
             })
             segment_id += 1
             
+        output_json_path.parent.mkdir(parents=True, exist_ok=True)
         with open(output_json_path, 'w', encoding='utf-8') as f:
             json.dump(result, f, ensure_ascii=False, indent=2)
             
+        print(f"Transcribed and merged into {len(result)} semantic segments.")
         return result

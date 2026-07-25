@@ -3,19 +3,13 @@ import os
 import subprocess
 from pathlib import Path
 
-# Try importing the existing VoiceSelectionAgent from our project
-try:
-    from pipeline.stages.voice_selector import VoiceSelectionAgent
-except ImportError:
-    VoiceSelectionAgent = None
-
 class ReferenceExtractor:
     """
     Analyzes the transcribed timeline and extracts a clean reference snippet
-    for each distinct speaker, then determines their gender using VoiceSelectionAgent.
+    for each distinct speaker (without gender detection or Pyannote diarization).
     """
     def __init__(self):
-        self.voice_agent = VoiceSelectionAgent() if VoiceSelectionAgent else None
+        pass
 
     def extract_references(self, timeline_path: Path, vocals_path: Path, ref_out_dir: Path):
         """
@@ -33,7 +27,6 @@ class ReferenceExtractor:
         for segment in timeline:
             speaker_id = segment.get("speaker", {}).get("id", "SPEAKER_00")
             if type(segment.get("speaker")) is str:
-                # Handle old format if it crept in
                 speaker_id = segment["speaker"]
                 segment["speaker"] = {"id": speaker_id}
                 
@@ -66,28 +59,16 @@ class ReferenceExtractor:
             ]
             subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             
-            # Analyze gender using our existing librosa logic (if available)
-            gender = "unknown"
-            if self.voice_agent:
-                # analyze_audio_segment returns a voice ID from catalog, let's reverse engineer it
-                voice_id = self.voice_agent.analyze_audio_segment(str(vocals_path), start, end)
-                if voice_id in [self.voice_agent.voice_catalog.get("female_young"), self.voice_agent.voice_catalog.get("female_mature")]:
-                    gender = "female"
-                else:
-                    gender = "male"
-            
             speaker_data[speaker_id] = {
-                "reference_path": str(ref_path.resolve()),
-                "gender": gender
+                "reference_path": str(ref_path.resolve())
             }
-            print(f"Extracted {speaker_id} ({gender}) -> {ref_path.name}")
+            print(f"Extracted {speaker_id} -> {ref_path.name}")
 
         # Update the timeline with the extracted references
         for segment in timeline:
             speaker_id = segment.get("speaker", {}).get("id", "SPEAKER_00")
             data = speaker_data.get(speaker_id)
             if data:
-                segment["speaker"]["gender"] = data["gender"]
                 segment["voice_reference"] = data["reference_path"]
                 
             # Ensure new format TTS block exists

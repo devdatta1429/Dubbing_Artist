@@ -492,6 +492,44 @@ class TTSGenerator:
         failed_segments = 0
 
         # ======================================================
+        # BATCH PROCESSING FOR LOCAL CLONE (XTTS)
+        # ======================================================
+
+        if self.provider == "local_clone":
+            manifest = []
+            for index, seg in enumerate(timeline):
+                t = str(seg.get("translated_text", "")).strip()
+                if not t:
+                    continue
+                s_id = seg.get("segment_id", index)
+                a_file = f"segment_{int(s_id):04d}.wav"
+                a_path = tts_dir / a_file
+                v_ref = seg.get("voice_reference")
+                if not v_ref or not os.path.exists(v_ref):
+                    raise RuntimeError(f"Valid voice reference not found for local clone segment {s_id}: {v_ref}")
+                manifest.append({
+                    "segment_id": s_id,
+                    "text": t,
+                    "reference": v_ref,
+                    "output": str(a_path)
+                })
+
+            if manifest:
+                manifest_path = tts_dir / "xtts_manifest.json"
+                with open(manifest_path, "w", encoding="utf-8") as f:
+                    json.dump(manifest, f, ensure_ascii=False, indent=2)
+
+                worker_python = r".\.venv-xtts\Scripts\python.exe"
+                worker_script = "pipeline/stages/xtts_worker.py"
+                print(f"Invoking XTTS Worker in batch mode for {len(manifest)} segments...")
+
+                cmd = [worker_python, worker_script, "--manifest", str(manifest_path), "--language", "hi"]
+                try:
+                    subprocess.run(cmd, check=True)
+                except subprocess.CalledProcessError as e:
+                    raise RuntimeError(f"XTTS Worker batch synthesis failed: {e}")
+
+        # ======================================================
         # PROCESS SEGMENTS
         # ======================================================
 
@@ -607,16 +645,16 @@ class TTSGenerator:
             # --------------------------------------------------
 
             try:
-
-                self.generate_segment(
-                    text=text,
-                    output_path=audio_path,
-                    voice_id=assigned_voice_id,
-                    vocals_path=vocals_path,
-                    start_time=start_time,
-                    end_time=end_time,
-                    voice_reference=voice_reference
-                )
+                if self.provider != "local_clone":
+                    self.generate_segment(
+                        text=text,
+                        output_path=audio_path,
+                        voice_id=assigned_voice_id,
+                        vocals_path=vocals_path,
+                        start_time=start_time,
+                        end_time=end_time,
+                        voice_reference=voice_reference
+                    )
 
                 # --------------------------------------------------
                 # Verify generated file

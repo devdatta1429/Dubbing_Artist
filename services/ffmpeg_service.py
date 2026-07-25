@@ -31,11 +31,13 @@ class FFmpegService:
     def mix_audio(background_path: Path, dialogue_path: Path, output_path: Path):
         """Mix background audio and dialogue audio with sidechain compression (ducking)."""
         # [0:a] is background, [1:a] is dialogue
-        # sidechaincompress ducks [0:a] based on the volume of [1:a]
-        # Then we amix the ducked background with the original dialogue
+        # We normalize dialogue loudness to EBU R128 broadcast vocal standard (-14 LUFS, TP -1.0 dBFS) so it matches vocals.wav without clipping
         filter_complex = (
-            "[0:a][1:a]sidechaincompress=threshold=0.05:ratio=4.0:attack=5:release=200[bg];"
-            "[bg][1:a]amix=inputs=2:duration=longest:dropout_transition=2[out]"
+            "[1:a]loudnorm=I=-14:TP=-1.0:LRA=11,apad[dial_padded];"
+            "[0:a][dial_padded]sidechaincompress=threshold=0.02:ratio=8.0:attack=5:release=300[bg_ducked];"
+            "[bg_ducked]volume=0.3[bg_quiet];"
+            "[1:a]loudnorm=I=-14:TP=-1.0:LRA=11,volume=1.5[dial_loud];"
+            "[bg_quiet][dial_loud]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[out]"
         )
         
         cmd = [

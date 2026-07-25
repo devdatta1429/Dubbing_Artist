@@ -50,8 +50,8 @@ class TimingOptimizer:
             # We don't want to slow down too much (e.g., if ratio < 0.8), we'll just keep it natural.
             # We mostly care about speeding up when TTS is too long.
             
-            if ratio > 1.05: # Only compress if TTS is at least 5% longer
-                speed_ratio = min(ratio, 2.5) # Don't speed up more than 2.5x
+            if ratio > 1.15: # Only compress if TTS is at least 15% longer
+                speed_ratio = min(ratio, 1.15) # Don't speed up more than 1.15x to preserve natural speech quality
                 cmd = [
                     "ffmpeg", "-y", "-i", str(audio_path),
                     "-filter:a", f"atempo={speed_ratio}",
