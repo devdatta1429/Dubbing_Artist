@@ -1,5 +1,6 @@
 import os
 import shutil
+import time
 from pathlib import Path
 from services.file_service import FileService
 from services.ffmpeg_service import FFmpegService
@@ -17,6 +18,11 @@ class DubbingPipeline:
         self.file_service.setup_project_directories()
         
     def run_phase_1(self, video_path: Path, tts_provider: str = "elevenlabs"):
+        pipeline_start = time.time()
+        print("\n========== PIPELINE STARTED ==========")
+        print(f"Start Time: {time.strftime('%H:%M:%S')}")
+
+
         """Runs the pipeline including Source Separation."""
         print(f"Starting pipeline for project {self.file_service.project_id}")
         

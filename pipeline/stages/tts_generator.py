@@ -35,7 +35,7 @@ class TTSGenerator:
         self,
         provider: str = "elevenlabs",
         voice: str = "hi-IN-MadhurNeural",
-        default_elevenlabs_voice_id: str = "EXAVITQu4vr4xnSDxMaL",
+        default_elevenlabs_voice_id: str = "JBFqnCBsd6RMkjVDRZzb",
     ):
         self.provider = provider.lower().strip()
 
@@ -72,28 +72,10 @@ class TTSGenerator:
                     )
 
                 except Exception as e:
-
-                    print(
-                        f"Failed to initialize ElevenLabs: {e}"
-                    )
-
-                    print(
-                        "Falling back to Edge-TTS."
-                    )
-
-                    self.provider = "edge-tts"
+                    raise RuntimeError(f"Failed to initialize ElevenLabs: {e}")
 
             else:
-
-                print(
-                    "Warning: ELEVENLABS_API_KEY not found."
-                )
-
-                print(
-                    "Falling back to Edge-TTS."
-                )
-
-                self.provider = "edge-tts"
+                raise RuntimeError("ELEVENLABS_API_KEY not found.")
 
         # ------------------------------------------------------
         # Initialize Local Clone
@@ -343,25 +325,16 @@ class TTSGenerator:
         """
 
         if self.provider == "elevenlabs":
-
             try:
-
                 self.generate_segment_elevenlabs(
                     text=text,
                     output_path=output_path,
                     voice_id=voice_id
                 )
-
                 return
-
             except Exception as e:
-
-                print(
-                    f"ElevenLabs TTS failed: {e}"
-                )
-
-                print(
-                    "Trying Edge-TTS fallback..."
+                raise RuntimeError(
+                    f"ElevenLabs generation failed. No fallback was used. Error: {e}"
                 )
 
         elif self.provider == "local_clone":
@@ -376,8 +349,9 @@ class TTSGenerator:
                 )
                 return
             except Exception as e:
-                print(f"Local Clone TTS failed: {e}")
-                print("Trying Edge-TTS fallback...")
+                raise RuntimeError(
+                    f"Local Clone generation failed. No fallback was used. Error: {e}"
+                )
 
         # ------------------------------------------------------
         # Edge-TTS
