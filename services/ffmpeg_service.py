@@ -28,16 +28,40 @@ class FFmpegService:
             return 0.0
 
     @staticmethod
+    def get_mean_volume(file_path: Path) -> float:
+        """Get mean volume in dB using volumedetect."""
+        cmd = [
+            "ffmpeg", "-i", str(file_path), "-filter:a", "volumedetect",
+            "-f", "null", "/dev/null"
+        ]
+        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        for line in res.stderr.splitlines():
+            if "mean_volume:" in line:
+                try:
+                    return float(line.split("mean_volume:")[1].split("dB")[0].strip())
+                except ValueError:
+                    pass
+        return -20.0
+
+    @staticmethod
     def mix_audio(background_path: Path, dialogue_path: Path, output_path: Path):
-        """Mix background audio and dialogue audio with sidechain compression (ducking)."""
+        """Mix background audio and dialogue audio with sidechain compression and automatic vocal volume matching."""
+        # Calculate dynamic gain to match vocals.wav volume exactly
+        gain_db = 0.0
+        vocals_path = background_path.parent / "vocals.wav"
+        if vocals_path.exists():
+            voc_vol = FFmpegService.get_mean_volume(vocals_path)
+            dial_vol = FFmpegService.get_mean_volume(dialogue_path)
+            gain_db = round(voc_vol - dial_vol, 2)
+            gain_db = max(min(gain_db, 18.0), -12.0)
+
         # [0:a] is background, [1:a] is dialogue
-        # We normalize dialogue loudness to EBU R128 broadcast vocal standard (-14 LUFS, TP -1.0 dBFS) so it matches vocals.wav without clipping
+        # We match dialogue volume to vocals.wav, duck background during speech, and mix without volume division
         filter_complex = (
-            "[1:a]loudnorm=I=-14:TP=-1.0:LRA=11,apad[dial_padded];"
-            "[0:a][dial_padded]sidechaincompress=threshold=0.02:ratio=8.0:attack=5:release=300[bg_ducked];"
-            "[bg_ducked]volume=0.3[bg_quiet];"
-            "[1:a]loudnorm=I=-14:TP=-1.0:LRA=11,volume=1.5[dial_loud];"
-            "[bg_quiet][dial_loud]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[out]"
+            f"[1:a]volume={gain_db}dB,apad[dial_padded];"
+            f"[1:a]volume={gain_db}dB[dial_matched];"
+            "[0:a][dial_padded]sidechaincompress=threshold=0.03:ratio=4.0:attack=5:release=200[bg_ducked];"
+            "[bg_ducked][dial_matched]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[out]"
         )
         
         cmd = [
