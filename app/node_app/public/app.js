@@ -56,6 +56,7 @@ let uploadInProgress = false;
 // Three.js Global Variables
 let scene, camera, renderer, controls;
 let particleSystem, ambientLight, gridHelper;
+let floatingMesh, floatingRing;
 let isScanning = false;
 let isLightTheme = true;
 
@@ -147,6 +148,31 @@ function initThree() {
   particleSystem = new THREE.Points(particleGeometry, particleMaterial);
   scene.add(particleSystem);
 
+  // Floating 3D Geometric Objects (Background Hero Elements)
+  const geomKnot = new THREE.TorusKnotGeometry(0.65, 0.2, 100, 16);
+  const matKnot = new THREE.MeshPhysicalMaterial({
+    color: 0xF59E0B, // Golden amber
+    metalness: 0.9,
+    roughness: 0.1,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.1,
+    transmission: 0.35
+  });
+  floatingMesh = new THREE.Mesh(geomKnot, matKnot);
+  floatingMesh.position.set(5.5, 1.8, -4);
+  scene.add(floatingMesh);
+
+  const geomTorus = new THREE.TorusGeometry(0.85, 0.12, 16, 100);
+  const matTorus = new THREE.MeshPhysicalMaterial({
+    color: 0x0ea5e9, // Electric Cyan
+    metalness: 0.85,
+    roughness: 0.15,
+    clearcoat: 0.8
+  });
+  floatingRing = new THREE.Mesh(geomTorus, matTorus);
+  floatingRing.position.set(-6.5, -0.2, -5);
+  scene.add(floatingRing);
+
   // Resize Listener
   window.addEventListener('resize', onWindowResize);
 }
@@ -174,8 +200,17 @@ function animate() {
     particleSystem.geometry.attributes.position.needsUpdate = true;
   }
 
-  // Float visualizer screen
-  // (3D Screen floating logic removed)
+  // Background floating 3D objects physics/drifts
+  if (floatingMesh) {
+    floatingMesh.rotation.x += 0.004;
+    floatingMesh.rotation.y += 0.006;
+    floatingMesh.position.y = 1.8 + Math.sin(time * 0.7) * 0.25;
+  }
+  if (floatingRing) {
+    floatingRing.rotation.y -= 0.005;
+    floatingRing.rotation.z += 0.003;
+    floatingRing.position.y = -0.2 + Math.cos(time * 0.6) * 0.2;
+  }
 
   controls.update();
   renderer.render(scene, camera);
@@ -637,6 +672,103 @@ function setupThemeToggle() {
   });
 }
 
+// 9. Award-Winning Cinematic Effects Setup
+function initAwardWinningEffects() {
+  // A. Custom cursor glow follower with GSAP spring
+  const cursor = document.getElementById('cursor-glow');
+  if (cursor) {
+    window.addEventListener('mousemove', (e) => {
+      gsap.to(cursor, {
+        x: e.clientX,
+        y: e.clientY,
+        duration: 0.12,
+        ease: 'power2.out'
+      });
+    });
+  }
+
+  // B. Card mouse move spotlight and parallax floating tilt
+  const glassCards = document.querySelectorAll('.config-card, .action-card, .sidebar-card, .audio-workstation-panel, .workspace-card');
+  
+  glassCards.forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      
+      // Update spotlight CSS coordinates
+      card.style.setProperty('--mouse-x', `${x}px`);
+      card.style.setProperty('--mouse-y', `${y}px`);
+
+      // Gentle floating tilt parallax rotation (relative to center of card)
+      const centerX = e.clientX - rect.left - rect.width / 2;
+      const centerY = e.clientY - rect.top - rect.height / 2;
+      
+      gsap.to(card, {
+        rotateY: centerX * 0.02,
+        rotateX: -centerY * 0.02,
+        transformPerspective: 800,
+        ease: 'power2.out',
+        duration: 0.35
+      });
+    });
+
+    card.addEventListener('mouseleave', () => {
+      // Restore card to original flat state
+      gsap.to(card, {
+        rotateY: 0,
+        rotateX: 0,
+        ease: 'power2.out',
+        duration: 0.6
+      });
+    });
+  });
+
+  // C. Lenis Butter-smooth inertial scrolling for the left settings column
+  if (typeof Lenis !== 'undefined') {
+    const scrollContainer = document.querySelector('.column-left');
+    if (scrollContainer) {
+      const lenisInstance = new Lenis({
+        wrapper: scrollContainer,
+        content: scrollContainer,
+        duration: 1.1,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true
+      });
+
+      function lenisRaf(time) {
+        lenisInstance.raf(time);
+        requestAnimationFrame(lenisRaf);
+      }
+      requestAnimationFrame(lenisRaf);
+    }
+  }
+
+  // D. GSAP ScrollTrigger reveals/morphs for settings elements
+  if (typeof ScrollTrigger !== 'undefined') {
+    gsap.registerPlugin(ScrollTrigger);
+
+    const inputsList = document.querySelectorAll('.column-left > section');
+    inputsList.forEach(el => {
+      gsap.fromTo(el,
+        { opacity: 0.75, scale: 0.96, y: 15 },
+        {
+          opacity: 1,
+          scale: 1,
+          y: 0,
+          scrollTrigger: {
+            trigger: el,
+            scroller: '.column-left',
+            start: 'top bottom-=25',
+            end: 'top center+=75',
+            scrub: true
+          }
+        }
+      );
+    });
+  }
+}
+
 // DOM Init
 document.addEventListener('DOMContentLoaded', () => {
   initThree();
@@ -644,6 +776,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupUpload();
   setupPlayerUI();
   setupThemeToggle();
+  initAwardWinningEffects();
 
   btnStartDub.addEventListener('click', startDubbing);
 });

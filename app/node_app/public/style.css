@@ -1225,3 +1225,130 @@ select:disabled {
     height: auto;
   }
 }
+
+/* =====================================================================
+   Award-Winning Cinematic Enhancements (Cursor, Spotlight, Glass, Mesh)
+   ===================================================================== */
+
+/* Glassmorphism Overrides */
+.config-card, .action-card, .workspace-card, .glass-panel, .bottom-grid .sidebar-card, .audio-workstation-panel {
+  background: rgba(255, 255, 255, 0.45) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+body.dark-theme .config-card,
+body.dark-theme .action-card,
+body.dark-theme .workspace-card,
+body.dark-theme .glass-panel,
+body.dark-theme .bottom-grid .sidebar-card,
+body.dark-theme .audio-workstation-panel {
+  background: rgba(22, 15, 30, 0.55) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(245, 158, 11, 0.12) !important;
+}
+
+/* Custom Cursor Glow dot */
+.cursor-glow {
+  width: 14px;
+  height: 14px;
+  background-color: var(--accent-secondary);
+  border-radius: 50%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: difference;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  box-shadow: 0 0 15px var(--accent-secondary), 0 0 30px var(--accent-secondary);
+}
+
+body:hover .cursor-glow {
+  opacity: 0.8;
+}
+
+/* Card Mouse Spotlight Hover Glow effect */
+.config-card::after, .action-card::after, .bottom-grid .sidebar-card::after, .audio-workstation-panel::after, .workspace-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    300px circle at var(--mouse-x, 0px) var(--mouse-y, 0px),
+    rgba(255, 255, 255, 0.08),
+    transparent 45%
+  );
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+body.dark-theme .config-card::after,
+body.dark-theme .action-card::after,
+body.dark-theme .bottom-grid .sidebar-card::after,
+body.dark-theme .audio-workstation-panel::after,
+body.dark-theme .workspace-card::after {
+  background: radial-gradient(
+    250px circle at var(--mouse-x, 0px) var(--mouse-y, 0px),
+    rgba(245, 158, 11, 0.12),
+    transparent 45%
+  );
+}
+
+.config-card:hover::after, .action-card:hover::after, .bottom-grid .sidebar-card:hover::after, .audio-workstation-panel:hover::after, .workspace-card:hover::after {
+  opacity: 1;
+}
+
+/* Elevate card contents above the hover spotlight background gradient */
+.config-card > *, .action-card > *, .bottom-grid .sidebar-card > *, .audio-workstation-panel > *, .workspace-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Infinite Animated Gradient Mesh Background */
+.mesh-glow-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -3;
+  pointer-events: none;
+  background: radial-gradient(at 10% 20%, rgba(14, 165, 233, 0.04) 0px, transparent 50%),
+              radial-gradient(at 90% 10%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
+              radial-gradient(at 50% 80%, rgba(226, 135, 67, 0.04) 0px, transparent 50%),
+              radial-gradient(at 80% 90%, rgba(239, 68, 68, 0.04) 0px, transparent 50%);
+  filter: blur(50px);
+  background-size: 200% 200%;
+  animation: mesh-anim 22s infinite alternate ease-in-out;
+}
+
+body.dark-theme .mesh-glow-bg {
+  background: radial-gradient(at 10% 20%, rgba(14, 165, 233, 0.09) 0px, transparent 50%),
+              radial-gradient(at 90% 10%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+              radial-gradient(at 50% 80%, rgba(245, 158, 11, 0.09) 0px, transparent 50%),
+              radial-gradient(at 80% 90%, rgba(239, 68, 68, 0.08) 0px, transparent 50%);
+  background-size: 200% 200%;
+}
+
+@keyframes mesh-anim {
+  0% {
+    background-position: 0% 0%, 100% 100%, 50% 50%, 80% 80%;
+  }
+  50% {
+    background-position: 30% 20%, 70% 80%, 20% 90%, 90% 10%;
+  }
+  100% {
+    background-position: 80% 90%, 10% 10%, 90% 20%, 30% 70%;
+  }
+}
