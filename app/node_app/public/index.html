@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NaturalDub-AI — Filmmaker Studio Dashboard</title>
+
+  <!-- Modern Fonts from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <!-- CSS Styling Sheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Background WebGL 3D Canvas -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Cinema Backdrop Spotlights -->
+  <div class="spotlight spotlight-left"></div>
+  <div class="spotlight spotlight-right"></div>
+
+  <!-- Main 3-Column Studio Layout Container (Fits 1 Screen) -->
+  <main class="studio-layout">
+
+    <!-- LEFT COLUMN: Options & Inputs (25% Width) -->
+    <aside class="column-left column-inputs">
+
+      <!-- Section: Dubbing Settings -->
+      <section class="config-card">
+        <h2 class="card-title"><span class="icon">⚙️</span> Dubbing Settings</h2>
+        <div class="control-group">
+          <label for="select-source">Source Language</label>
+          <select id="select-source" disabled>
+            <option value="en">English (US)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="select-target">Target Language</label>
+          <select id="select-target">
+            <option value="hi">Hindi (Standard)</option>
+            <option value="mr">Marathi (MR)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Section: Voice Synthesis Tier -->
+      <section class="config-card">
+        <h2 class="card-title"><span class="icon">🎙️</span> Voice Synthesis Tier</h2>
+        <div class="radio-group">
+          <label class="radio-label">
+            <input type="radio" name="voice-tier" value="local_clone" checked>
+            <span class="radio-custom"></span>
+            <div class="radio-text">
+              <strong class="title">Coqui XTTS-v2 (Local)</strong>
+              <span class="desc">Zero-shot local voice cloning</span>
+            </div>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="voice-tier" value="edge-tts">
+            <span class="radio-custom"></span>
+            <div class="radio-text">
+              <strong class="title">AI4Bharat IndicF5</strong>
+              <span class="desc">Regional speech diffusion</span>
+            </div>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="voice-tier" value="elevenlabs">
+            <span class="radio-custom"></span>
+            <div class="radio-text">
+              <strong class="title">ElevenLabs IVC</strong>
+              <span class="desc">Cloud instant voice cloning</span>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <!-- Section: Adaptation & Gates -->
+      <section class="config-card">
+        <h2 class="card-title"><span class="icon">⚖️</span> Adaptation &amp; Gates</h2>
+        <div class="checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="check-isochronous" checked>
+            <span class="checkbox-custom"></span>
+            <span class="checkbox-text">Isochronous Syllable Pacing</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="check-gate1" checked>
+            <span class="checkbox-custom"></span>
+            <span class="checkbox-text">Enable Review Gate 1</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="check-gate2" checked>
+            <span class="checkbox-custom"></span>
+            <span class="checkbox-text">Enable Review Gate 2</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Upload Card -->
+      <section class="action-card">
+        <div class="drop-zone" id="upload-zone">
+          <div class="drop-zone-content">
+            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+            </svg>
+            <p class="main-text">Drag movie video file here</p>
+            <p class="sub-text">Max 150MB</p>
+          </div>
+          <input type="file" id="file-input" accept="video/mp4,video/mkv,video/mov" style="display: none;">
+        </div>
+
+        <div class="file-badge" id="file-badge" style="display: none;">
+          <span class="file-name" id="selected-file-name">filename.mp4</span>
+          <button class="btn-clear" id="btn-clear-file" title="Clear upload">&times;</button>
+        </div>
+
+        <button class="btn-primary" id="btn-start-dub" disabled>
+          <span class="btn-text">INITIALIZE DUBBING</span>
+          <span class="btn-glow"></span>
+        </button>
+      </section>
+
+    </aside>
+
+    <!-- CENTER COLUMN: Video Display & Waveforms (50% Width) -->
+    <section class="column-center column-playback">
+
+      <!-- Filmmaker Header Banner -->
+      <header class="filmmaker-header">
+        <div class="header-titles">
+          <h1 class="main-title">NaturalDub-AI</h1>
+          <span class="sub-title">Lights, Camera, Action...DUB</span>
+        </div>
+        <div class="header-meta">
+          <div class="cinema-ticket">
+            <span class="ticket-left"></span>
+            <span class="ticket-text">TICKET: <strong id="current-job-id">#ND-9842</strong></span>
+            <span class="ticket-right"></span>
+          </div>
+        </div>
+      </header>
+
+      <div class="workspace-card">
+
+        <!-- Flat Video Player Workspace Frame -->
+        <div class="video-playback-frame">
+          <video id="video-source" playsinline webkit-playsinline></video>
+        </div>
+
+        <!-- Timeline scrubbing controls -->
+        <div class="playback-controls-bar">
+          <button class="btn-control" id="btn-play-pause" title="Play/Pause">
+            <svg class="icon-play" id="icon-play" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg class="icon-pause" id="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+            </svg>
+          </button>
+
+          <button class="btn-control" id="btn-step-prev" title="Step Back (1 Frame)">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z" />
+            </svg>
+          </button>
+
+          <button class="btn-control" id="btn-step-next" title="Step Forward (1 Frame)">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+            </svg>
+          </button>
+
+          <div class="time-slider-wrapper">
+            <span class="time-display" id="time-current">00:00:00</span>
+            <input type="range" class="time-slider" id="playback-slider" min="0" max="100" value="0">
+            <span class="time-display" id="time-total">00:00:00</span>
+          </div>
+
+          <button class="btn-control" id="btn-mute" title="Mute/Unmute">
+            <svg class="icon-unmute" id="icon-unmute" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zM3 9v6h4l5 5V4L7 9H3z" />
+            </svg>
+            <svg class="icon-mute" id="icon-mute" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+              <path
+                d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.21.05-.42.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Waveform Tracks -->
+        <div class="audio-tracks-container">
+
+          <!-- Track A: Background music levels -->
+          <div class="track-wrapper">
+            <div class="track-header">
+              <span class="track-title"><span class="emoji">🎵</span> Original Audio Waveform (M&amp;E)</span>
+              <span class="track-badge">Demucs Isolated</span>
+            </div>
+            <div class="track-waveform-box" id="waveform-me">
+              <div class="waveform-svg-mock">
+                <svg viewBox="0 0 800 60" preserveAspectRatio="none" class="waveform-svg">
+                  <path
+                    d="M 0 30 Q 20 10 40 30 T 80 30 T 120 15 T 160 30 T 200 45 T 240 30 T 280 20 T 320 30 T 360 40 T 400 30 T 440 25 T 480 30 T 520 10 T 560 30 T 600 50 T 640 30 T 680 20 T 720 30 T 760 35 T 800 30"
+                    fill="none" stroke-width="2" class="waveform-bg-path" />
+                  <path
+                    d="M 0 30 Q 20 10 40 30 T 80 30 T 120 15 T 160 30 T 200 45 T 240 30 T 280 20 T 320 30 T 360 40 T 400 30 T 440 25 T 480 30 T 520 10 T 560 30 T 600 50 T 640 30 T 680 20 T 720 30 T 760 35 T 800 30"
+                    fill="none" stroke-width="2" class="waveform-progress-line me-path" id="me-progress-path" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Track B: Cloned voices -->
+          <div class="track-wrapper">
+            <div class="track-header">
+              <span class="track-title"><span class="emoji">🗣️</span> Cloned Vocal Track (Hindi / Marathi)</span>
+              <span class="track-badge vocal-badge">Synthesized &amp; Paced</span>
+            </div>
+            <div class="track-waveform-box" id="waveform-vocal">
+              <div class="waveform-svg-mock">
+                <svg viewBox="0 0 800 60" preserveAspectRatio="none" class="waveform-svg">
+                  <path
+                    d="M 0 30 L 80 30 Q 90 5 100 30 T 120 30 Q 130 5 140 30 T 180 30 L 260 30 Q 280 15 300 30 T 320 30 Q 330 5 350 30 T 380 30 L 480 30 Q 500 5 520 30 T 560 30 L 660 30 Q 680 10 700 30 T 740 30 L 800 30"
+                    fill="none" stroke-width="2" class="waveform-bg-path" />
+                  <path
+                    d="M 0 30 L 80 30 Q 90 5 100 30 T 120 30 Q 130 5 140 30 T 180 30 L 260 30 Q 280 15 300 30 T 320 30 Q 330 5 350 30 T 380 30 L 480 30 Q 500 5 520 30 T 560 30 L 660 30 Q 680 10 700 30 T 740 30 L 800 30"
+                    fill="none" stroke-width="2" class="waveform-progress-line vocal-path" id="vocal-progress-path" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sync row -->
+        <div class="sync-actions-row">
+          <button class="btn-sec-action" id="btn-resync">
+            <span class="icon">🔄</span> Re-Sync Audio &amp; Lip Frame
+          </button>
+          <a class="btn-download-dubbed" id="btn-download-dubbed" style="display: none;" download>
+            <span class="icon">💾</span> DOWNLOAD DUBBED FILM
+          </a>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: Filmmaker Sidebar (25% Width) -->
+    <aside class="column-right filmmaker-sidebar">
+
+      <!-- Top header with Close and theme switch controls -->
+      <div class="sidebar-top-bar">
+        <button class="btn-sidebar-close" id="btn-close-sidebar" title="Clear Workspace">🎬</button>
+        <button class="btn-sidebar-close" id="btn-close-sidebar" title="Clear Workspace">🎥</button>
+        <button class="btn-sidebar-close" id="btn-close-sidebar" title="Clear Workspace">🍿</button>
+        <button class="btn-sidebar-close" id="btn-close-sidebar" title="Clear Workspace">🎟️</button>
+        <button class="btn-sidebar-close" id="btn-close-sidebar" title="Clear Workspace"> </button>
+        <div class="sidebar-header-controls">
+          <button class="btn-theme-toggle" id="theme-toggle">
+            <span class="toggle-icon">☀️</span>
+            <span class="toggle-text">Light Mode</span>
+          </button>
+          <div class="user-profile-badge">
+            <span class="profile-avatar">DT</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filmmaker Branding clapperboard logo -->
+      <div class="sidebar-brand">
+        <div class="clapper-logo">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M18 4l2 3h-3l-2-3h-2l2 3h-3l-2-3H8l2 3H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4zm-6.75 11.25L10 18l-1.25-2.75L6 14l2.75-1.25L10 10l1.25 2.75L14 14l-2.75 1.25z" />
+          </svg>
+        </div>
+        <span class="brand-text">The 7ARTS</span>
+      </div>
+
+      <!-- Sidebar Navigation Menu links -->
+      <!-- <nav class="sidebar-menu">
+        <a href="#" class="menu-item active">Home</a>
+        <a href="#" class="menu-item">Film Festival</a>
+        <a href="#" class="menu-item">International Directors</a>
+        <a href="#" class="menu-item">Gallery</a>
+        <a href="#" class="menu-item">Contact</a>
+      </nav> -->
+
+      <!-- Sidebar Search capsule pill -->
+      <div class="sidebar-search-box">
+        <input type="text" class="search-input" placeholder="Search projects...">
+      </div>
+
+      <!-- Pipeline Monitor Stack -->
+      <div class="sidebar-card monitor-card">
+        <div class="panel-header">
+          <h2>Pipeline Monitor</h2>
+          <span class="status-badge" id="status-badge">STANDBY</span>
+        </div>
+        <div class="agent-pipeline-stack">
+          <!-- Phase 1 -->
+          <div class="pipeline-phase" id="phase-ingestion">
+            <h3 class="phase-title">Phase 1: Ingestion &amp; Diarization</h3>
+            <ul class="phase-tasks">
+              <li class="task-item" id="task-audio-extract">
+                <span class="task-status status-pending"></span>
+                <span class="task-name">Audio Extraction</span>
+                <span class="task-detail">Pending</span>
+              </li>
+              <li class="task-item" id="task-demucs">
+                <span class="task-status status-pending"></span>
+                <span class="task-name">Vocal Separation</span>
+                <span class="task-detail">Pending</span>
+              </li>
+              <li class="task-item" id="task-pyannote">
+                <span class="task-status status-pending"></span>
+                <span class="task-name">Diarization</span>
+                <span class="task-detail">Pending</span>
+              </li>
+            </ul>
+          </div>
+          <!-- HITL Gate 1 -->
+          <div class="pipeline-gate-alert" id="gate1-alert" style="display: none;">
+            <div class="gate-header">
+              <span class="badge yellow">HITL ACTIVE</span>
+              <h4>Gate 1 Breakpoint</h4>
+            </div>
+            <p>Transcript review active.</p>
+            <button class="btn-gate-action" id="btn-bypass-gate1">Bypass Gate</button>
+          </div>
+          <!-- Phase 2 -->
+          <div class="pipeline-phase" id="phase-translation">
+            <h3 class="phase-title">Phase 2: Translation &amp; Pacing</h3>
+            <ul class="phase-tasks">
+              <li class="task-item" id="task-translate">
+                <span class="task-status status-pending"></span>
+                <span class="task-name">Translation</span>
+                <span class="task-detail">Pending</span>
+              </li>
+              <li class="task-item" id="task-density">
+                <span class="task-status status-pending"></span>
+                <span class="task-name">Syllable Pacing</span>
+                <span class="task-detail">Pending</span>
+              </li>
+            </ul>
+          </div>
+          <!-- Phase 3 -->
+          <div class="pipeline-phase" id="phase-synthesis">
+            <h3 class="phase-title">Phase 3: Synthesis &amp; Lip Sync</h3>
+            <ul class="phase-tasks">
+              <li class="task-item" id="task-voice-clone">
+                <span class="task-status status-pending"></span>
+                <span class="task-name">Zero-Shot Cloning</span>
+                <span class="task-detail">Pending</span>
+              </li>
+              <li class="task-item" id="task-wav2lip">
+                <span class="task-status status-pending"></span>
+                <span class="task-name">Wav2Lip Pacing</span>
+                <span class="task-detail">Pending</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Console Logs Card (Fixed Height & Scrollable) -->
+      <div class="terminal-section">
+        <header class="terminal-header">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span class="title">CONSOLE LOGS</span>
+        </header>
+        <div class="terminal-body" id="log-terminal">
+          <div class="log-line system">Dashboard loaded. Ready for video processing.</div>
+        </div>
+      </div>
+
+      <!-- Sidebar footer social links & hashtag -->
+      <footer class="sidebar-footer">
+        <div class="hashtag">#The7Arts</div>
+        <div class="social-icons">
+          <a href="#" title="Facebook">f</a>
+          <a href="#" title="Instagram">i</a>
+          <a href="#" title="YouTube">y</a>
+          <a href="#" title="Twitter">t</a>
+        </div>
+      </footer>
+
+    </aside>
+
+  </main>
+
+  <!-- GSAP Library for smooth camera sweeping animations -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+  <!-- Three.js and OrbitControls loaded globally -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <!-- Main Script driving Three.js and the GUI logic -->
+  <script src="app.js"></script>
+
+</body>
+
+</html>

@@ -483,3 +483,101 @@ python -c "from dotenv import load_dotenv; print('python-dotenv OK')"
 python -c "import demucs; print('Demucs OK')"
 python -c "import streamlit; print('Streamlit OK')"
 python -c "from TTS.api import TTS; print('XTTS OK')"
+
+
+
+Video
+ ↓
+original.wav
+ ↓
+Demucs
+ ├── vocals.wav ───────────────┐
+ └── background.wav            │
+                               ↓
+                         Whisper STT
+                               ↓
+                     master_timeline.json
+                               ↓
+                  ReferenceExtractor
+                               │
+                 audio/references/reference.wav
+                               │
+                 speaker = SPEAKER_00
+                 voice_reference = absolute path
+                               ↓
+                     Context Translation
+                               ↓
+                  hindi_translation.json
+                               ↓
+                           XTTS v2
+                    model loaded only once
+                               ↓
+                     cloned Hindi speech
+                               ↓
+                    Timing Optimisation
+                               ↓
+                    hindi_dialogue.wav
+                               +
+                     background.wav
+                               ↓
+                       final_mix.wav
+                               ↓
+                final_hindi_dubbed_video.mp4
+
+
+1. STT
+   No missing dialogue
+   Better sentence boundaries
+
+        ↓
+
+2. Translation
+   Full context
+   Natural Hindi
+   Preserve actual meaning
+   Duration-aware wording
+
+        ↓
+
+3. XTTS
+   One speaker
+   Correct cloned reference
+   Model loads ONCE
+   No silent Edge-TTS fallback
+
+        ↓
+
+4. Timing
+   Natural speaking speed
+   Fit dialogue windows
+   Avoid extreme time stretching
+
+        ↓
+
+5. Mixing
+   Preserve the balance that made
+   original_final_mix.wav sound good
+
+
+
+VIDEO
+  │
+  ├── Demucs ──► vocals.wav
+  │                 │
+  │                 ▼
+  │          Whisper medium
+  │                 │
+  │          Better STT decoding
+  │                 │
+  │          Complete transcript
+  │                 │
+  │          Context-aware Hindi
+  │                 │
+  │          XTTS cloned voice
+  │                 │
+  │          Timing adjustment
+  │                 ▼
+  └── background.wav + Hindi dialogue
+                    │
+                    ▼
+              FINAL DUB

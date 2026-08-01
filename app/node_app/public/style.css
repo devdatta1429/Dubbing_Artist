@@ -1,0 +1,1290 @@
+/* =====================================================================
+   NaturalDub-AI — Styling System (Unified Filmmaker Studio Dashboard)
+   ===================================================================== */
+
+:root {
+  /* Light Mode Color Palette (Porcelain & Soft Accents) */
+  --bg-color: #F8FAFC;
+  --panel-bg: #FFFFFF;
+  --border-color: #E2E8F0;
+  --border-outer: #CBD5E1;
+  /* Outer poster frame */
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+
+  /* Accents (Director's Chair Orange/Gold & Cinema Red) */
+  --accent-primary: #DC2626;
+  /* Velvet Red */
+  --accent-secondary: #E28743;
+  /* Warm Orange/Gold */
+  --accent-secondary-light: #F59E0B;
+  --accent-glow: rgba(226, 135, 67, 0.15);
+
+  /* Unified Sidebar styling (Same background color as cards/panels) */
+  --sidebar-bg: #FFFFFF;
+  --sidebar-text: #0F172A;
+  --sidebar-border: #E2E8F0;
+
+  /* Ticket stub specific */
+  --ticket-bg: #FEF3C7;
+  --ticket-border: #D97706;
+  --ticket-text: #B45309;
+
+  /* Sweeping backdrop spotlights */
+  --spotlight-color: rgba(226, 135, 67, 0.02);
+
+  /* Status states */
+  --status-teal: #10B981;
+  --status-amber: #F59E0B;
+  --status-indigo: #6366F1;
+
+  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Orbitron', sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+body.dark-theme {
+  /* Dark Cinema Mode (Velvet shadow & Golden details) */
+  --bg-color: #0B0712;
+  /* Rich dark velvet shadow */
+  --panel-bg: #160F1E;
+  /* Uniform card background */
+  --border-color: #2F1E38;
+  --border-outer: #F59E0B;
+  /* Classic Gold Poster Border */
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #475569;
+
+  /* Accents */
+  --accent-primary: #EF4444;
+  --accent-secondary: #F59E0B;
+  --accent-secondary-light: #FBBF24;
+  --accent-glow: rgba(245, 158, 11, 0.2);
+
+  /* Unified Sidebar styling in Dark mode (Same background as panels) */
+  --sidebar-bg: #160F1E;
+  --sidebar-text: #F8FAFC;
+  --sidebar-border: #2F1E38;
+
+  /* Sweeping backdrop spotlights */
+  --spotlight-color: rgba(245, 158, 11, 0.05);
+}
+
+/* Base Reset */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background-color: var(--bg-color);
+  height: 100vh;
+  /* Exactly one screen height */
+  overflow: hidden;
+  /* No scrollbars on body */
+  border: 12px solid var(--border-outer);
+  /* Thick outer movie poster frame */
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* 1. Main Grid Layout (Left 25% | Center 50% | Right 25% - Fits 1 Screen) */
+.studio-layout {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  /* Equivalent to 25% | 50% | 25% */
+  gap: 1rem;
+  padding: 1rem;
+  height: calc(100vh - 24px);
+  /* Full height minus body border */
+  box-sizing: border-box;
+  background-color: var(--bg-color);
+  transition: background-color 0.3s ease;
+}
+
+/* 2. Left Column settings (25% Width) */
+.column-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-y: auto;
+  /* Internal scrolling if settings overflow */
+  height: 100%;
+  scrollbar-width: thin;
+  padding-right: 0.2rem;
+}
+
+/* 3. Center Column player workspace (50% Width) */
+.column-playback {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Compact Filmmaker Header Banner styling */
+.filmmaker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.25rem;
+  flex-shrink: 0;
+  transition: border-color 0.3s ease;
+}
+
+.header-titles .main-title {
+  font-family: var(--font-sans);
+  font-size: 2rem;
+  /* Sized down to fit one screen */
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.header-titles .sub-title {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+/* Cinema Ticket Stub Badge */
+.cinema-ticket {
+  position: relative;
+  background-color: var(--ticket-bg);
+  border: 1px dashed var(--ticket-border);
+  color: var(--ticket-text);
+  padding: 0.3rem 1.1rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+  transition: all 0.3s ease;
+}
+
+.cinema-ticket .ticket-left,
+.cinema-ticket .ticket-right {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  transform: translateY(-50%);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.cinema-ticket .ticket-left {
+  left: -5px;
+  border-left-color: transparent;
+}
+
+.cinema-ticket .ticket-right {
+  right: -5px;
+  border-right-color: transparent;
+}
+
+/* Center Workspace Card */
+.column-playback .workspace-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow: hidden;
+  /* Lock contents inside card */
+  padding: 1rem;
+}
+
+/* Film Strip sprockets styling (Unified size) */
+.workspace-card::before {
+  content: "";
+  display: block;
+  height: 10px;
+  background: radial-gradient(circle, var(--bg-color) 3px, transparent 4px);
+  background-size: 15px 10px;
+  background-position: center;
+  border-bottom: 2px solid var(--border-color);
+  margin-bottom: 0.5rem;
+  opacity: 0.85;
+  flex-shrink: 0;
+  transition: border-color 0.3s ease;
+}
+
+/* 4. Panel & Cards General Styling */
+.config-card,
+.action-card,
+.workspace-card,
+.glass-panel {
+  background-color: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  /* Compact padding */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.card-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+  border-bottom: 3px solid var(--accent-secondary);
+  /* Underline details */
+  padding-bottom: 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: border-color 0.3s ease, color 0.3s ease;
+}
+
+/* Form input elements */
+.control-group {
+  margin-bottom: 0.75rem;
+}
+
+.control-group label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 0.3rem;
+  letter-spacing: 0.02em;
+}
+
+select {
+  width: 100%;
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 0.45rem;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+select:focus {
+  border-color: var(--accent-secondary);
+  background-color: var(--panel-bg);
+}
+
+select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Voice cloning radio block */
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.radio-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  cursor: pointer;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: var(--bg-color);
+  transition: all 0.2s ease;
+}
+
+.radio-label:hover {
+  background-color: var(--panel-bg);
+  border-color: var(--accent-secondary);
+}
+
+.radio-label input[type="radio"] {
+  display: none;
+}
+
+.radio-custom {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border-color);
+  border-radius: 50%;
+  display: inline-block;
+  position: relative;
+  margin-top: 2px;
+  background-color: var(--panel-bg);
+  transition: border-color 0.2s ease;
+}
+
+.radio-label input[type="radio"]:checked+.radio-custom {
+  border-color: var(--accent-secondary);
+}
+
+.radio-label input[type="radio"]:checked+.radio-custom::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 4px;
+  height: 4px;
+  background-color: var(--accent-secondary);
+  border-radius: 50%;
+}
+
+.radio-text .title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: block;
+}
+
+.radio-text .desc {
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  margin-top: 0.05rem;
+  display: block;
+}
+
+/* Checkbox adaptation */
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.checkbox-label input[type="checkbox"] {
+  display: none;
+}
+
+.checkbox-custom {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border-color);
+  border-radius: 4px;
+  display: inline-block;
+  position: relative;
+  background-color: var(--panel-bg);
+  transition: all 0.2s ease;
+}
+
+.checkbox-label input[type="checkbox"]:checked+.checkbox-custom {
+  border-color: var(--accent-secondary);
+  background-color: var(--accent-secondary);
+}
+
+.checkbox-label input[type="checkbox"]:checked+.checkbox-custom::after {
+  content: "✓";
+  color: #fff;
+  font-size: 0.65rem;
+  position: absolute;
+  top: -2px;
+  left: 2px;
+  font-weight: bold;
+}
+
+/* Drag upload files card */
+.drop-zone {
+  border: 2px dashed var(--border-color);
+  border-radius: 6px;
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+  cursor: pointer;
+  background-color: var(--bg-color);
+  transition: all 0.2s ease;
+}
+
+.drop-zone:hover {
+  border-color: var(--accent-secondary);
+  background-color: var(--panel-bg);
+}
+
+.upload-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--text-secondary);
+  margin-bottom: 0.2rem;
+}
+
+.drop-zone .main-text {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.drop-zone .sub-text {
+  font-size: 0.62rem;
+  color: var(--text-secondary);
+  margin-top: 0.05rem;
+}
+
+.file-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.file-name {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 80%;
+}
+
+.btn-clear {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.btn-clear:hover {
+  color: #ef4444;
+}
+
+.btn-primary {
+  width: 100%;
+  background-color: var(--accent-primary);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  padding: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-secondary);
+}
+
+.btn-primary:disabled {
+  background-color: var(--border-color);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+/* 5. Flat Video Playback Area */
+.video-playback-frame {
+  width: 100%;
+  flex: 1;
+  /* Stretches to fill available space */
+  min-height: 0;
+  /* Important: allows video to shrink below initial aspect ratio to fit */
+  background-color: #000;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+#video-source {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+/* Playback controls bar */
+.playback-controls-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  flex-shrink: 0;
+  /* Never shrink the control bar */
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.btn-control {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.btn-control:hover {
+  background-color: var(--panel-bg);
+  color: var(--accent-secondary-light);
+}
+
+.btn-control svg {
+  width: 14px;
+  height: 14px;
+}
+
+.time-slider-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+}
+
+.time-display {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  min-width: 54px;
+}
+
+.time-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  background: var(--border-color);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.time-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-secondary-light);
+}
+
+/* Audio wave progress lines */
+.audio-tracks-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  flex-shrink: 0;
+  /* Keep waveforms locked */
+}
+
+.track-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.track-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.track-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.track-badge {
+  font-size: 0.6rem;
+  font-weight: 600;
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+}
+
+.vocal-badge {
+  color: var(--status-indigo);
+  background-color: rgba(99, 102, 241, 0.08);
+  border-color: rgba(99, 102, 241, 0.15);
+}
+
+.track-waveform-box {
+  width: 100%;
+  height: 36px;
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+}
+
+.waveform-svg-mock {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.waveform-svg {
+  width: 100%;
+  height: 28px;
+}
+
+.waveform-bg-path {
+  stroke: var(--border-color);
+  transition: stroke 0.3s ease;
+}
+
+.waveform-progress-line {
+  stroke-dasharray: 800;
+  stroke-dashoffset: 800;
+}
+
+.me-path {
+  stroke: var(--accent-secondary);
+}
+
+.vocal-path {
+  stroke: var(--status-indigo);
+}
+
+.sync-actions-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+}
+
+.btn-sec-action {
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.72rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.btn-sec-action:hover {
+  background-color: var(--panel-bg);
+  border-color: var(--accent-secondary);
+  color: var(--accent-secondary);
+}
+
+.btn-download-dubbed {
+  background-color: var(--status-teal);
+  color: #fff;
+  border: none;
+  font-weight: 700;
+  font-size: 0.72rem;
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.btn-download-dubbed:hover {
+  background-color: #059669;
+}
+
+/* =====================================================================
+   6. RIGHT COLUMN: Filmmaker Sidebar (25% Width - Same Background)
+   ===================================================================== */
+.filmmaker-sidebar {
+  background-color: var(--sidebar-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  padding: 1rem;
+  /* Sized down padding */
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+  transition: all 0.3s ease;
+  overflow-y: auto;
+  /* Allow scroll if sidebar contents overflow */
+  scrollbar-width: thin;
+}
+
+/* Top bar controls */
+.sidebar-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.btn-sidebar-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+.btn-sidebar-close:hover {
+  color: #ef4444;
+}
+
+.sidebar-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sidebar-header-controls .btn-theme-toggle {
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 0.7rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: all 0.2s ease;
+}
+
+.sidebar-header-controls .btn-theme-toggle:hover {
+  background-color: var(--panel-bg);
+  border-color: var(--accent-secondary);
+}
+
+.sidebar-header-controls .user-profile-badge {
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  padding: 0.2rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-header-controls .profile-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--accent-secondary);
+  color: #FFFFFF;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sidebar branding clapperboard */
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.clapper-logo {
+  width: 24px;
+  height: 24px;
+  color: var(--accent-secondary);
+  /* Gold clapper icon */
+}
+
+.clapper-logo svg {
+  width: 100%;
+  height: 100%;
+}
+
+.brand-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+/* Menu links */
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.75rem;
+}
+
+.menu-item {
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+  display: block;
+}
+
+.menu-item:hover,
+.menu-item.active {
+  color: var(--accent-secondary-light);
+  /* Yellow active highlighting */
+  padding-left: 4px;
+}
+
+/* Search input capsule box */
+.sidebar-search-box {
+  margin-top: 0.1rem;
+}
+
+.search-input {
+  width: 100%;
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  /* Pill layout */
+  padding: 0.45rem 1rem;
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-input:focus {
+  background-color: var(--panel-bg);
+  border-color: var(--accent-secondary-light);
+}
+
+/* Nested Pipeline Monitor Card */
+.sidebar-card {
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0.75rem;
+  flex: 1;
+  /* Automatically expand to take remaining height */
+  min-height: 0;
+  /* Let monitor shrink */
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sidebar-card .panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.4rem;
+  flex-shrink: 0;
+}
+
+.sidebar-card .panel-header h2 {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  letter-spacing: 0.03em;
+}
+
+.agent-pipeline-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  overflow-y: auto;
+  /* Scroll pipeline phases if compressed */
+  flex: 1;
+}
+
+.pipeline-phase {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.phase-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.phase-tasks {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-left: 0.15rem;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  font-size: 0.65rem;
+  gap: 0.4rem;
+  color: var(--text-secondary);
+}
+
+.task-status {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.task-status.status-pending {
+  background-color: var(--text-muted);
+}
+
+.task-status.status-running {
+  background-color: var(--status-indigo);
+  animation: task-pulse 1.5s infinite;
+}
+
+.task-status.status-completed {
+  background-color: var(--status-teal);
+}
+
+.task-status.status-gate {
+  background-color: var(--status-amber);
+}
+
+.task-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+.task-detail {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+}
+
+.status-badge {
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+  background-color: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.status-badge.processing {
+  color: var(--status-indigo);
+  border-color: rgba(99, 102, 241, 0.3);
+  background-color: rgba(99, 102, 241, 0.05);
+}
+
+.status-badge.completed {
+  color: var(--status-teal);
+  border-color: rgba(16, 185, 129, 0.3);
+  background-color: rgba(16, 185, 129, 0.05);
+}
+
+/* Gate block inside pipeline */
+.pipeline-gate-alert {
+  background-color: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: 6px;
+  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.gate-header h4 {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.pipeline-gate-alert p {
+  font-size: 0.62rem;
+  color: var(--text-secondary);
+  line-height: 1.2;
+}
+
+.btn-gate-action {
+  background-color: var(--panel-bg);
+  border: 1px solid var(--status-amber);
+  color: var(--status-amber);
+  font-size: 0.62rem;
+  font-weight: 600;
+  padding: 0.2rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-gate-action:hover {
+  background-color: var(--status-amber);
+  color: #fff;
+}
+
+/* Console logs terminal card - fits nicely under monitor */
+.terminal-section {
+  height: 180px;
+  /* Reduced fixed height to fit one screen */
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  background-color: #0B0712;
+  /* Rich dark velvet shadow log screen */
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
+  flex-shrink: 0;
+}
+
+.terminal-header {
+  background-color: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 0.35rem 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.terminal-header .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.terminal-header .dot.red {
+  background-color: #ef4444;
+}
+
+.terminal-header .dot.yellow {
+  background-color: var(--status-amber);
+}
+
+.terminal-header .dot.green {
+  background-color: var(--status-teal);
+}
+
+.terminal-header .title {
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.4);
+  margin-left: 0.3rem;
+  letter-spacing: 0.05em;
+  font-family: var(--font-display);
+}
+
+.terminal-body {
+  flex: 1;
+  padding: 0.5rem;
+  overflow-y: auto;
+  /* Scrollable logs body */
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  line-height: 1.35;
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.log-line {
+  word-break: break-all;
+}
+
+.log-line.system {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.log-line.success {
+  color: var(--status-teal);
+}
+
+.log-line.error {
+  color: #f87171;
+}
+
+.log-line.warn {
+  color: var(--status-amber);
+}
+
+/* Sidebar footer */
+.sidebar-footer {
+  margin-top: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.sidebar-footer .hashtag {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.05em;
+}
+
+.sidebar-footer .social-icons {
+  display: flex;
+  gap: 1rem;
+}
+
+.sidebar-footer .social-icons a {
+  text-decoration: none;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 800;
+  transition: color 0.2s ease;
+  text-transform: uppercase;
+}
+
+.sidebar-footer .social-icons a:hover {
+  color: var(--accent-secondary-light);
+}
+
+/* WebGL fixed canvas background */
+#webgl-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  display: block;
+}
+
+/* Sweeping Cinema searchlights backdrop */
+.spotlight {
+  position: fixed;
+  top: 0;
+  width: 400px;
+  height: 120vh;
+  background: radial-gradient(circle at top, var(--spotlight-color) 0%, transparent 70%);
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0% 100%);
+  pointer-events: none;
+  z-index: -2;
+  transform-origin: top center;
+  filter: blur(20px);
+  animation: spotlight-sweep 20s ease-in-out infinite alternate;
+}
+
+.spotlight-left {
+  left: 10%;
+  animation-delay: 0s;
+}
+
+.spotlight-right {
+  right: 10%;
+  animation-delay: -10s;
+}
+
+@keyframes spotlight-sweep {
+  0% {
+    transform: rotate(-15deg) scaleX(0.85);
+  }
+
+  100% {
+    transform: rotate(15deg) scaleX(1.15);
+  }
+}
+
+@keyframes task-pulse {
+  0% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.4;
+  }
+}
+
+/* Compact layout for tablet and smaller */
+@media(max-width: 1200px) {
+  body {
+    height: auto;
+    overflow-y: auto;
+  }
+
+  .studio-layout {
+    grid-template-columns: 100%;
+    height: auto;
+  }
+
+  .column-inputs,
+  .column-playback,
+  .filmmaker-sidebar {
+    height: auto;
+  }
+
+  .video-playback-frame {
+    aspect-ratio: 16 / 9;
+    height: auto;
+  }
+}

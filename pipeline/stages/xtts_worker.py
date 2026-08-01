@@ -19,6 +19,7 @@ def main():
     args = parser.parse_args()
     
     try:
+        # pyrefly: ignore [missing-import]
         from TTS.api import TTS
     except ImportError:
         print("ERROR: TTS library not found. Are you running this in the .venv-xtts environment?")
