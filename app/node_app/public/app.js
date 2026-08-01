@@ -14,6 +14,7 @@ const logTerminal = document.getElementById('log-terminal');
 
 const selectTarget = document.getElementById('select-target');
 const videoSource = document.getElementById('video-source');
+const videoOutput = document.getElementById('video-output');
 const btnPlayPause = document.getElementById('btn-play-pause');
 const iconPlay = document.getElementById('icon-play');
 const iconPause = document.getElementById('icon-pause');
@@ -294,9 +295,16 @@ function resetUpload() {
   statusBadge.textContent = 'STANDBY';
   statusBadge.className = 'status-badge';
 
-  // Reset video source
+  // Reset video sources
   videoSource.pause();
   videoSource.src = '';
+  videoSource.removeAttribute('src');
+  videoSource.load();
+
+  videoOutput.pause();
+  videoOutput.src = '';
+  videoOutput.removeAttribute('src');
+  videoOutput.load();
   
   // Waveform progress reset
   meProgressPath.style.strokeDashoffset = '800';
@@ -305,10 +313,6 @@ function resetUpload() {
   if (sseSource) {
     sseSource.close();
   }
-
-  // Clear any active video previews
-  videoSource.removeAttribute('src');
-  videoSource.load();
 }
 
 function resetPipelineTasks() {
@@ -324,7 +328,7 @@ function resetPipelineTasks() {
 }
 
 // 5. Video Loading & Waveform Timeline Sync
-function loadVideoOn3DScreen(url, isMuted = false) {
+function loadVideoOn3DScreen(url, isMuted = false, outputUrl = null) {
   videoSource.src = url;
   videoSource.load();
   
@@ -332,6 +336,14 @@ function loadVideoOn3DScreen(url, isMuted = false) {
   videoSource.loop = true;
 
   videoSource.play().catch(err => console.log("User interaction required for voice play.", err));
+  
+  // Setup Output Video Player
+  videoOutput.src = outputUrl || url;
+  videoOutput.load();
+  videoOutput.muted = isMuted;
+  videoOutput.loop = true;
+  videoOutput.play().catch(err => {});
+
   updatePlaybackUI();
 
   // Sync controls and waveform lines
@@ -347,6 +359,11 @@ function loadVideoOn3DScreen(url, isMuted = false) {
 
     timeCurrent.textContent = formatTimeCode(videoSource.currentTime);
     timeTotal.textContent = formatTimeCode(videoSource.duration);
+
+    // Synchronize videoOutput if it drifts
+    if (videoOutput.duration && Math.abs(videoSource.currentTime - videoOutput.currentTime) > 0.2) {
+      videoOutput.currentTime = videoSource.currentTime;
+    }
   };
 }
 
@@ -498,8 +515,8 @@ function connectSSE() {
       updateTaskState(taskWav2lip, 'completed', '19-Point QA Pass');
       particleSystem.material.color.setHex(0x10b981); // Particles teal green
 
-      // Load resulting video unmuted
-      loadVideoOn3DScreen(job.outputVideo, false);
+      // Load input video in left player, and dubbed video in right player comparison!
+      loadVideoOn3DScreen(currentVideoUrl, false, job.outputVideo);
       
       btnDownloadDubbed.href = job.outputVideo;
       btnDownloadDubbed.style.display = 'flex';
@@ -532,28 +549,38 @@ function setupPlayerUI() {
   btnPlayPause.addEventListener('click', () => {
     if (videoSource.paused) {
       videoSource.play();
+      videoOutput.play().catch(() => {});
     } else {
       videoSource.pause();
+      videoOutput.pause();
     }
     updatePlaybackUI();
   });
 
   // Step frames (0.04s is 1 frame at 25fps)
   btnStepPrev.addEventListener('click', () => {
-    videoSource.currentTime = Math.max(0, videoSource.currentTime - 0.04);
+    const prevTime = Math.max(0, videoSource.currentTime - 0.04);
+    videoSource.currentTime = prevTime;
+    videoOutput.currentTime = prevTime;
   });
 
   btnStepNext.addEventListener('click', () => {
-    videoSource.currentTime = Math.min(videoSource.duration || 0, videoSource.currentTime + 0.04);
+    const nextTime = Math.min(videoSource.duration || 0, videoSource.currentTime + 0.04);
+    videoSource.currentTime = nextTime;
+    videoOutput.currentTime = nextTime;
   });
 
   playbackSlider.addEventListener('input', () => {
     if (!videoSource.duration) return;
-    videoSource.currentTime = (playbackSlider.value / 100) * videoSource.duration;
+    const time = (playbackSlider.value / 100) * videoSource.duration;
+    videoSource.currentTime = time;
+    videoOutput.currentTime = time;
   });
 
   btnMute.addEventListener('click', () => {
-    videoSource.muted = !videoSource.muted;
+    const isMuted = !videoSource.muted;
+    videoSource.muted = isMuted;
+    videoOutput.muted = isMuted;
     updatePlaybackUI();
   });
 
@@ -564,7 +591,7 @@ function setupPlayerUI() {
     logTerminal.scrollTop = logTerminal.scrollHeight;
     
     // Quick player frame pulse
-    gsap.from('#video-source', {
+    gsap.from('#video-source, #video-output', {
       scale: 1.04,
       duration: 0.4,
       ease: 'power2.out'
