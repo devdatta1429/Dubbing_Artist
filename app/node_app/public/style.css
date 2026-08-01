@@ -95,6 +95,9 @@ body {
   background-color: var(--bg-color);
   transition: background-color 0.3s ease;
   overflow: hidden;
+  /* 3D Perspective Container */
+  perspective: 1200px;
+  perspective-origin: 50% 50%;
 }
 
 /* 2. Left Column settings (20% Width) */
@@ -112,6 +115,8 @@ body {
   scrollbar-width: thin;
   padding-right: 0.25rem;
   padding-bottom: 2rem;
+  /* 3D depth layering */
+  transform-style: preserve-3d;
 }
 
 /* 3. Right Column player workspace (80% Width) */
@@ -123,6 +128,8 @@ body {
   gap: 0.75rem;
   height: 100%;
   overflow: hidden;
+  /* 3D depth layering */
+  transform-style: preserve-3d;
 }
 
 /* Compact Filmmaker Header Banner styling */
@@ -336,8 +343,41 @@ body {
   border-radius: 10px;
   padding: 0.65rem 0.85rem;
   /* Sized down for screen fit */
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
-  transition: background-color 0.3s ease, border-color 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.4s ease, box-shadow 0.4s ease;
+  position: relative;
+  /* 3D depth + edge lighting */
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.06),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.15),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* Depth-staggered cards in left column */
+.column-left > section:nth-child(1) { transform: translateZ(0px); }
+.column-left > section:nth-child(2) { transform: translateZ(8px); }
+.column-left > section:nth-child(3) { transform: translateZ(16px); }
+.column-left > section:nth-child(4) { transform: translateZ(24px); }
+
+/* Workspace card floats slightly forward */
+.workspace-card.flex-compare-workspace {
+  transform: translateZ(5px);
+}
+
+/* Bottom grid cards recede */
+.bottom-grid .sidebar-card,
+.bottom-grid .terminal-section,
+.bottom-grid .audio-workstation-panel {
+  transform: translateZ(-5px);
+}
+
+/* Subtle idle border glow animation */
+@keyframes card-border-pulse {
+  0%, 100% { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.06), inset 1px 1px 0 rgba(255,255,255,0.15), inset -1px -1px 0 rgba(0,0,0,0.05), 0 0 0px transparent; }
+  50% { box-shadow: 0 4px 8px -1px rgba(0,0,0,0.08), inset 1px 1px 0 rgba(255,255,255,0.2), inset -1px -1px 0 rgba(0,0,0,0.06), 0 0 8px rgba(245,158,11,0.06); }
+}
+
+.config-card, .action-card {
+  animation: card-border-pulse 5s ease-in-out infinite;
 }
 
 .card-title {
@@ -628,7 +668,28 @@ select:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  transition: transform 0.5s ease, box-shadow 0.5s ease;
+  /* 3D edge lighting on video frames */
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* 3D angled cinema screens — converge inward */
+.videos-container .video-box:first-child {
+  transform: perspective(900px) rotateY(1.5deg);
+}
+.videos-container .video-box:last-child {
+  transform: perspective(900px) rotateY(-1.5deg);
+}
+
+.videos-container .video-box:first-child:hover {
+  transform: perspective(900px) rotateY(0.5deg) scale(1.01);
+  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.15), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.videos-container .video-box:last-child:hover {
+  transform: perspective(900px) rotateY(-0.5deg) scale(1.01);
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.15), inset 0 1px 0 rgba(255,255,255,0.1);
 }
 
 .video-box video {
@@ -1351,4 +1412,56 @@ body.dark-theme .mesh-glow-bg {
   100% {
     background-position: 80% 90%, 10% 10%, 90% 20%, 30% 70%;
   }
+}
+
+/* =====================================================================
+   Cinematic Vignette Depth-of-Field Overlay
+   ===================================================================== */
+.scene-depth-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 80% 70% at 50% 50%,
+    transparent 55%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
+}
+
+body.dark-theme .scene-depth-overlay {
+  background: radial-gradient(
+    ellipse 80% 70% at 50% 50%,
+    transparent 45%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+}
+
+/* Dark-mode enhanced 3D card edge lighting */
+body.dark-theme .config-card,
+body.dark-theme .action-card {
+  box-shadow:
+    0 4px 10px -1px rgba(0, 0, 0, 0.3),
+    inset 1px 1px 0 rgba(245, 158, 11, 0.06),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.2);
+}
+
+body.dark-theme .video-box {
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(245, 158, 11, 0.05);
+}
+
+/* Dark-mode card border pulse with gold tint */
+body.dark-theme .config-card,
+body.dark-theme .action-card {
+  animation: card-border-pulse-dark 5s ease-in-out infinite;
+}
+
+@keyframes card-border-pulse-dark {
+  0%, 100% { box-shadow: 0 4px 10px -1px rgba(0,0,0,0.3), inset 1px 1px 0 rgba(245,158,11,0.06), inset -1px -1px 0 rgba(0,0,0,0.2), 0 0 0px transparent; }
+  50% { box-shadow: 0 4px 12px -1px rgba(0,0,0,0.35), inset 1px 1px 0 rgba(245,158,11,0.1), inset -1px -1px 0 rgba(0,0,0,0.25), 0 0 12px rgba(245,158,11,0.08); }
 }

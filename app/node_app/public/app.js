@@ -55,123 +55,204 @@ let uploadInProgress = false;
 
 // Three.js Global Variables
 let scene, camera, renderer, controls;
-let particleSystem, ambientLight, gridHelper;
-let floatingMesh, floatingRing;
+let particleSystem, ambientLight, gridHelper, groundPlane;
+let floatingMeshes = []; // Array of all floating 3D objects
+let vizRingSpheres = []; // Audio visualizer ring
 let isScanning = false;
 let isLightTheme = true;
+
+// Mouse parallax tracking
+let mouseNX = 0, mouseNY = 0; // Normalized -1 to 1
+const cameraBasePos = { x: 0, y: 1.8, z: 10.5 };
 
 // 1. Initialize Three.js Environment
 function initThree() {
   // Scene
   scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0xF8FAFC, 0.035); // Light fog for Porcelain background
+  scene.fog = new THREE.FogExp2(0xF8FAFC, 0.028);
 
   // Camera
   camera = new THREE.PerspectiveCamera(40, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
-  camera.position.set(0, 1.8, 10.5);
+  camera.position.set(cameraBasePos.x, cameraBasePos.y, cameraBasePos.z);
 
   // Renderer
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.setSize(canvas.clientWidth, canvas.clientHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0xF8FAFC, 1);
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
 
-  // Controls
+  // Controls (disable user orbit — parallax is mouse-driven now)
   controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.05;
-  controls.maxPolarAngle = Math.PI / 2 + 0.05;
-  controls.minDistance = 3.5;
-  controls.maxDistance = 22;
+  controls.enableRotate = false;  // Lock rotation — parallax handles it
+  controls.enableZoom = false;    // Lock zoom
+  controls.enablePan = false;     // Lock pan
 
-  // Ambient Light (brighter for light theme studio look)
-  ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+  // === LIGHTING SYSTEM ===
+  ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
   scene.add(ambientLight);
 
-  // Directional Light for casting frame shadows
-  const dirLight = new THREE.DirectionalLight(0xffffff, 0.5);
-  dirLight.position.set(2, 6, 5);
-  scene.add(dirLight);
+  // Key light (warm, from upper-right like a film set)
+  const keyLight = new THREE.DirectionalLight(0xfff4e6, 0.8);
+  keyLight.position.set(5, 8, 6);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.width = 1024;
+  keyLight.shadow.mapSize.height = 1024;
+  scene.add(keyLight);
 
-  // Accent Lights (Electric Cyan and Soft Violet reflection lights)
-  const leftLight = new THREE.PointLight(0x0ea5e9, 1.5, 15);
-  leftLight.position.set(-6, 2, 0);
+  // Fill light (cool blue, from the left)
+  const fillLight = new THREE.DirectionalLight(0xc4e0ff, 0.35);
+  fillLight.position.set(-6, 4, 3);
+  scene.add(fillLight);
+
+  // Rim/back light (golden accent edge)
+  const rimLight = new THREE.PointLight(0xF59E0B, 2.0, 20);
+  rimLight.position.set(0, 5, -8);
+  scene.add(rimLight);
+
+  // Accent point lights (Cyan left, Indigo right)
+  const leftLight = new THREE.PointLight(0x0ea5e9, 1.8, 18);
+  leftLight.position.set(-8, 2, -2);
   scene.add(leftLight);
 
-  const rightLight = new THREE.PointLight(0x6366f1, 1.5, 15);
-  rightLight.position.set(6, 2, 0);
+  const rightLight = new THREE.PointLight(0x6366f1, 1.8, 18);
+  rightLight.position.set(8, 2, -2);
   scene.add(rightLight);
 
-  // Floor Grid
-  gridHelper = new THREE.GridHelper(40, 40, 0x0284c7, 0xe2e8f0);
+  // === REFLECTIVE GROUND PLANE ===
+  const groundGeo = new THREE.PlaneGeometry(60, 60);
+  const groundMat = new THREE.MeshStandardMaterial({
+    color: 0x1a1225,
+    metalness: 0.6,
+    roughness: 0.35,
+    transparent: true,
+    opacity: 0.5
+  });
+  groundPlane = new THREE.Mesh(groundGeo, groundMat);
+  groundPlane.rotation.x = -Math.PI / 2;
+  groundPlane.position.y = -2.1;
+  groundPlane.receiveShadow = true;
+  scene.add(groundPlane);
+
+  // Grid on top of ground
+  gridHelper = new THREE.GridHelper(50, 50, 0x0284c7, 0xe2e8f0);
   gridHelper.position.y = -2;
-  gridHelper.material.opacity = 0.4;
+  gridHelper.material.opacity = 0.25;
   gridHelper.material.transparent = true;
   scene.add(gridHelper);
 
-  // Floating Particle System
-  const particleCount = 400;
+  // === ENHANCED PARTICLE SYSTEM (800 particles, color variation) ===
+  const particleCount = 800;
   const particleGeometry = new THREE.BufferGeometry();
   const positions = new Float32Array(particleCount * 3);
+  const colors = new Float32Array(particleCount * 3);
+  const sizes = new Float32Array(particleCount);
+
+  const colorPalette = [
+    new THREE.Color(0x0ea5e9), // Cyan
+    new THREE.Color(0xF59E0B), // Gold
+    new THREE.Color(0x6366f1), // Indigo
+    new THREE.Color(0x10B981), // Teal
+  ];
 
   for (let i = 0; i < particleCount; i++) {
-    positions[i * 3] = (Math.random() - 0.5) * 24;
-    positions[i * 3 + 1] = (Math.random() - 0.5) * 12 + 1;
-    positions[i * 3 + 2] = (Math.random() - 0.5) * 16;
+    positions[i * 3]     = (Math.random() - 0.5) * 30;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 14 + 2;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 20;
+
+    const c = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+    colors[i * 3]     = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+
+    sizes[i] = 0.06 + Math.random() * 0.18;
   }
 
   particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  particleGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-  // Particle Material (soft cyan dust)
+  // Soft glow texture
   const pCanvas = document.createElement('canvas');
-  pCanvas.width = 16;
-  pCanvas.height = 16;
+  pCanvas.width = 32;
+  pCanvas.height = 32;
   const pCtx = pCanvas.getContext('2d');
-  const grad = pCtx.createRadialGradient(8, 8, 0, 8, 8, 8);
-  grad.addColorStop(0, 'rgba(14, 165, 233, 0.8)');
-  grad.addColorStop(1, 'rgba(14, 165, 233, 0)');
+  const grad = pCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  grad.addColorStop(0.3, 'rgba(255, 255, 255, 0.6)');
+  grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
   pCtx.fillStyle = grad;
-  pCtx.fillRect(0, 0, 16, 16);
+  pCtx.fillRect(0, 0, 32, 32);
   const pTexture = new THREE.CanvasTexture(pCanvas);
 
   const particleMaterial = new THREE.PointsMaterial({
-    color: 0x0284c7,
-    size: 0.14,
+    size: 0.15,
     map: pTexture,
+    vertexColors: true,
     transparent: true,
-    blending: THREE.NormalBlending,
+    blending: THREE.AdditiveBlending,
     depthWrite: false,
-    opacity: 0.4
+    opacity: 0.55
   });
 
   particleSystem = new THREE.Points(particleGeometry, particleMaterial);
   scene.add(particleSystem);
 
-  // Floating 3D Geometric Objects (Background Hero Elements)
-  const geomKnot = new THREE.TorusKnotGeometry(0.65, 0.2, 100, 16);
-  const matKnot = new THREE.MeshPhysicalMaterial({
-    color: 0xF59E0B, // Golden amber
-    metalness: 0.9,
-    roughness: 0.1,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.1,
-    transmission: 0.35
-  });
-  floatingMesh = new THREE.Mesh(geomKnot, matKnot);
-  floatingMesh.position.set(5.5, 1.8, -4);
-  scene.add(floatingMesh);
+  // === FLOATING 3D OBJECTS (5 varied meshes) ===
+  const floatingDefs = [
+    { geo: new THREE.TorusKnotGeometry(0.6, 0.18, 100, 16), color: 0xF59E0B, pos: [6, 2.2, -5], speed: { rx: 0.004, ry: 0.006, floatAmp: 0.3, floatFreq: 0.7 }},
+    { geo: new THREE.TorusGeometry(0.8, 0.1, 16, 100), color: 0x0ea5e9, pos: [-7, -0.5, -6], speed: { rx: 0, ry: -0.005, floatAmp: 0.25, floatFreq: 0.6 }},
+    { geo: new THREE.IcosahedronGeometry(0.45, 0), color: 0x6366f1, pos: [-4, 3.5, -8], speed: { rx: 0.003, ry: 0.004, floatAmp: 0.35, floatFreq: 0.5 }},
+    { geo: new THREE.OctahedronGeometry(0.4, 0), color: 0xEF4444, pos: [4, -1, -7], speed: { rx: -0.005, ry: 0.003, floatAmp: 0.2, floatFreq: 0.8 }},
+    { geo: new THREE.DodecahedronGeometry(0.35, 0), color: 0x10B981, pos: [0, 4, -10], speed: { rx: 0.002, ry: -0.004, floatAmp: 0.4, floatFreq: 0.45 }},
+  ];
 
-  const geomTorus = new THREE.TorusGeometry(0.85, 0.12, 16, 100);
-  const matTorus = new THREE.MeshPhysicalMaterial({
-    color: 0x0ea5e9, // Electric Cyan
-    metalness: 0.85,
-    roughness: 0.15,
-    clearcoat: 0.8
+  floatingDefs.forEach(def => {
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: def.color,
+      metalness: 0.9,
+      roughness: 0.1,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.1
+    });
+    const mesh = new THREE.Mesh(def.geo, mat);
+    mesh.position.set(...def.pos);
+    mesh.castShadow = true;
+    mesh.userData.speed = def.speed;
+    mesh.userData.baseY = def.pos[1];
+    scene.add(mesh);
+    floatingMeshes.push(mesh);
   });
-  floatingRing = new THREE.Mesh(geomTorus, matTorus);
-  floatingRing.position.set(-6.5, -0.2, -5);
-  scene.add(floatingRing);
+
+  // === AUDIO VISUALIZER RING (32 pulsating spheres) ===
+  const vizCount = 32;
+  const vizRadius = 3.5;
+  const vizSphereGeo = new THREE.SphereGeometry(0.06, 8, 8);
+  const vizSphereMat = new THREE.MeshStandardMaterial({
+    color: 0xF59E0B,
+    emissive: 0xF59E0B,
+    emissiveIntensity: 0.4,
+    metalness: 0.7,
+    roughness: 0.3
+  });
+
+  for (let i = 0; i < vizCount; i++) {
+    const angle = (i / vizCount) * Math.PI * 2;
+    const sphere = new THREE.Mesh(vizSphereGeo, vizSphereMat.clone());
+    sphere.position.set(
+      Math.cos(angle) * vizRadius,
+      -1.2,
+      Math.sin(angle) * vizRadius - 4
+    );
+    sphere.userData.angle = angle;
+    sphere.userData.index = i;
+    scene.add(sphere);
+    vizRingSpheres.push(sphere);
+  }
 
   // Resize Listener
   window.addEventListener('resize', onWindowResize);
@@ -185,34 +266,66 @@ function animate() {
 
   const time = Date.now() * 0.001;
 
-  // Particle drift
+  // === MOUSE PARALLAX CAMERA ===
+  const targetX = cameraBasePos.x + mouseNX * 0.4;
+  const targetY = cameraBasePos.y + mouseNY * 0.25;
+  camera.position.x += (targetX - camera.position.x) * 0.04;
+  camera.position.y += (targetY - camera.position.y) * 0.04;
+  camera.lookAt(0, 0.8, -3);
+
+  // === ENHANCED PARTICLE DRIFT with cursor repulsion ===
   if (particleSystem) {
     const positions = particleSystem.geometry.attributes.position.array;
-    for (let i = 0; i < positions.length / 3; i++) {
-      positions[i * 3 + 1] -= 0.004;
-      positions[i * 3] += Math.sin(time * 0.5 + i) * 0.002;
-      
-      if (positions[i * 3 + 1] < -2) {
-        positions[i * 3 + 1] = 10;
-        positions[i * 3] = (Math.random() - 0.5) * 24;
+    const count = positions.length / 3;
+    // Project mouse into rough world coords for repulsion
+    const cursorWorldX = mouseNX * 12;
+    const cursorWorldY = mouseNY * 6 + 2;
+
+    for (let i = 0; i < count; i++) {
+      // Drift downward
+      positions[i * 3 + 1] -= 0.003;
+      // Lateral sway
+      positions[i * 3] += Math.sin(time * 0.4 + i * 0.7) * 0.0015;
+      positions[i * 3 + 2] += Math.cos(time * 0.3 + i * 1.1) * 0.001;
+
+      // Cursor magnetic repulsion
+      const dx = positions[i * 3] - cursorWorldX;
+      const dy = positions[i * 3 + 1] - cursorWorldY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 3.0) {
+        const force = (3.0 - dist) * 0.008;
+        positions[i * 3]     += (dx / dist) * force;
+        positions[i * 3 + 1] += (dy / dist) * force;
+      }
+
+      // Reset if fallen below floor
+      if (positions[i * 3 + 1] < -2.5) {
+        positions[i * 3 + 1] = 12 + Math.random() * 3;
+        positions[i * 3]     = (Math.random() - 0.5) * 30;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 20;
       }
     }
     particleSystem.geometry.attributes.position.needsUpdate = true;
   }
 
-  // Background floating 3D objects physics/drifts
-  if (floatingMesh) {
-    floatingMesh.rotation.x += 0.004;
-    floatingMesh.rotation.y += 0.006;
-    floatingMesh.position.y = 1.8 + Math.sin(time * 0.7) * 0.25;
-  }
-  if (floatingRing) {
-    floatingRing.rotation.y -= 0.005;
-    floatingRing.rotation.z += 0.003;
-    floatingRing.position.y = -0.2 + Math.cos(time * 0.6) * 0.2;
-  }
+  // === FLOATING OBJECTS rotation + hover ===
+  floatingMeshes.forEach(mesh => {
+    const s = mesh.userData.speed;
+    mesh.rotation.x += s.rx;
+    mesh.rotation.y += s.ry;
+    mesh.position.y = mesh.userData.baseY + Math.sin(time * s.floatFreq) * s.floatAmp;
+  });
 
-  controls.update();
+  // === AUDIO VISUALIZER RING pulsation ===
+  vizRingSpheres.forEach((sphere, i) => {
+    const pulse = 0.5 + Math.sin(time * 3 + i * 0.6) * 0.5; // 0..1
+    const scale = 0.6 + pulse * 1.8;
+    sphere.scale.setScalar(scale);
+    sphere.material.emissiveIntensity = 0.2 + pulse * 0.8;
+    // Slight Y bounce
+    sphere.position.y = -1.2 + pulse * 0.15;
+  });
+
   renderer.render(scene, camera);
 }
 
@@ -653,39 +766,45 @@ function setupThemeToggle() {
       themeToggleBtn.querySelector('.toggle-icon').textContent = '☀️';
       themeToggleBtn.querySelector('.toggle-text').textContent = 'Light Mode';
       
-      // Update Three.js clear color for light environment
       renderer.setClearColor(0xF8FAFC, 1);
       scene.fog.color.setHex(0xF8FAFC);
       gridHelper.material.color.setHex(0xe2e8f0);
-      ambientLight.intensity = 0.7;
+      groundPlane.material.color.setHex(0xd0d5dd);
+      groundPlane.material.opacity = 0.25;
+      ambientLight.intensity = 0.5;
     } else {
       document.body.classList.add('dark-theme');
       themeToggleBtn.querySelector('.toggle-icon').textContent = '🌙';
       themeToggleBtn.querySelector('.toggle-text').textContent = 'Dark Mode';
       
-      // Update Three.js clear color for dark environment
       renderer.setClearColor(0x0B0712, 1);
       scene.fog.color.setHex(0x0B0712);
       gridHelper.material.color.setHex(0x2F1E38);
+      groundPlane.material.color.setHex(0x1a1225);
+      groundPlane.material.opacity = 0.5;
       ambientLight.intensity = 0.2;
     }
   });
 }
 
-// 9. Award-Winning Cinematic Effects Setup
+// 10. Award-Winning Cinematic Effects Setup
 function initAwardWinningEffects() {
-  // A. Custom cursor glow follower with GSAP spring
+  // A. Custom cursor glow follower with GSAP spring + mouse parallax tracking
   const cursor = document.getElementById('cursor-glow');
-  if (cursor) {
-    window.addEventListener('mousemove', (e) => {
+  window.addEventListener('mousemove', (e) => {
+    // Track normalized mouse for 3D camera parallax
+    mouseNX = (e.clientX / window.innerWidth) * 2 - 1;  // -1 to 1
+    mouseNY = -((e.clientY / window.innerHeight) * 2 - 1); // -1 to 1 (inverted)
+
+    if (cursor) {
       gsap.to(cursor, {
         x: e.clientX,
         y: e.clientY,
         duration: 0.12,
         ease: 'power2.out'
       });
-    });
-  }
+    }
+  });
 
   // B. Card mouse move spotlight and parallax floating tilt
   const glassCards = document.querySelectorAll('.config-card, .action-card, .sidebar-card, .audio-workstation-panel, .workspace-card');
