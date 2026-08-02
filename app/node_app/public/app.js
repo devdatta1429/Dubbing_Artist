@@ -26,6 +26,20 @@ const iconUnmute = document.getElementById('icon-unmute');
 const iconMute = document.getElementById('icon-mute');
 const timeCurrent = document.getElementById('time-current');
 const timeTotal = document.getElementById('time-total');
+
+const btnPlayPauseOutput = document.getElementById('btn-play-pause-output');
+const iconPlayOutput = document.getElementById('icon-play-output');
+const iconPauseOutput = document.getElementById('icon-pause-output');
+const btnStepPrevOutput = document.getElementById('btn-step-prev-output');
+const btnStepNextOutput = document.getElementById('btn-step-next-output');
+const playbackSliderOutput = document.getElementById('playback-slider-output');
+const btnMuteOutput = document.getElementById('btn-mute-output');
+const iconUnmuteOutput = document.getElementById('icon-unmute-output');
+const iconMuteOutput = document.getElementById('icon-mute-output');
+const timeCurrentOutput = document.getElementById('time-current-output');
+const timeTotalOutput = document.getElementById('time-total-output');
+const outputProcessingOverlay = document.getElementById('output-processing-overlay');
+
 const btnDownloadDubbed = document.getElementById('btn-download-dubbed');
 const btnResync = document.getElementById('btn-resync');
 
@@ -55,204 +69,97 @@ let uploadInProgress = false;
 
 // Three.js Global Variables
 let scene, camera, renderer, controls;
-let particleSystem, ambientLight, gridHelper, groundPlane;
-let floatingMeshes = []; // Array of all floating 3D objects
-let vizRingSpheres = []; // Audio visualizer ring
+let particleSystem, ambientLight, gridHelper;
 let isScanning = false;
 let isLightTheme = true;
-
-// Mouse parallax tracking
-let mouseNX = 0, mouseNY = 0; // Normalized -1 to 1
-const cameraBasePos = { x: 0, y: 1.8, z: 10.5 };
 
 // 1. Initialize Three.js Environment
 function initThree() {
   // Scene
   scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0xF8FAFC, 0.028);
+  scene.fog = new THREE.FogExp2(0xF8FAFC, 0.035); // Light fog for Porcelain background
 
   // Camera
   camera = new THREE.PerspectiveCamera(40, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
-  camera.position.set(cameraBasePos.x, cameraBasePos.y, cameraBasePos.z);
+  camera.position.set(0, 1.8, 10.5);
 
   // Renderer
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setSize(canvas.clientWidth, canvas.clientHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0xF8FAFC, 1);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
 
-  // Controls (disable user orbit — parallax is mouse-driven now)
+  // Controls
   controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.05;
-  controls.enableRotate = false;  // Lock rotation — parallax handles it
-  controls.enableZoom = false;    // Lock zoom
-  controls.enablePan = false;     // Lock pan
+  controls.maxPolarAngle = Math.PI / 2 + 0.05;
+  controls.minDistance = 3.5;
+  controls.maxDistance = 22;
 
-  // === LIGHTING SYSTEM ===
-  ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+  // Ambient Light (brighter for light theme studio look)
+  ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
   scene.add(ambientLight);
 
-  // Key light (warm, from upper-right like a film set)
-  const keyLight = new THREE.DirectionalLight(0xfff4e6, 0.8);
-  keyLight.position.set(5, 8, 6);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.width = 1024;
-  keyLight.shadow.mapSize.height = 1024;
-  scene.add(keyLight);
+  // Directional Light for casting frame shadows
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.5);
+  dirLight.position.set(2, 6, 5);
+  scene.add(dirLight);
 
-  // Fill light (cool blue, from the left)
-  const fillLight = new THREE.DirectionalLight(0xc4e0ff, 0.35);
-  fillLight.position.set(-6, 4, 3);
-  scene.add(fillLight);
-
-  // Rim/back light (golden accent edge)
-  const rimLight = new THREE.PointLight(0xF59E0B, 2.0, 20);
-  rimLight.position.set(0, 5, -8);
-  scene.add(rimLight);
-
-  // Accent point lights (Cyan left, Indigo right)
-  const leftLight = new THREE.PointLight(0x0ea5e9, 1.8, 18);
-  leftLight.position.set(-8, 2, -2);
+  // Accent Lights (Electric Cyan and Soft Violet reflection lights)
+  const leftLight = new THREE.PointLight(0x0ea5e9, 1.5, 15);
+  leftLight.position.set(-6, 2, 0);
   scene.add(leftLight);
 
-  const rightLight = new THREE.PointLight(0x6366f1, 1.8, 18);
-  rightLight.position.set(8, 2, -2);
+  const rightLight = new THREE.PointLight(0x6366f1, 1.5, 15);
+  rightLight.position.set(6, 2, 0);
   scene.add(rightLight);
 
-  // === REFLECTIVE GROUND PLANE ===
-  const groundGeo = new THREE.PlaneGeometry(60, 60);
-  const groundMat = new THREE.MeshStandardMaterial({
-    color: 0x1a1225,
-    metalness: 0.6,
-    roughness: 0.35,
-    transparent: true,
-    opacity: 0.5
-  });
-  groundPlane = new THREE.Mesh(groundGeo, groundMat);
-  groundPlane.rotation.x = -Math.PI / 2;
-  groundPlane.position.y = -2.1;
-  groundPlane.receiveShadow = true;
-  scene.add(groundPlane);
-
-  // Grid on top of ground
-  gridHelper = new THREE.GridHelper(50, 50, 0x0284c7, 0xe2e8f0);
+  // Floor Grid
+  gridHelper = new THREE.GridHelper(40, 40, 0x0284c7, 0xe2e8f0);
   gridHelper.position.y = -2;
-  gridHelper.material.opacity = 0.25;
+  gridHelper.material.opacity = 0.4;
   gridHelper.material.transparent = true;
   scene.add(gridHelper);
 
-  // === ENHANCED PARTICLE SYSTEM (800 particles, color variation) ===
-  const particleCount = 800;
+  // Floating Particle System
+  const particleCount = 400;
   const particleGeometry = new THREE.BufferGeometry();
   const positions = new Float32Array(particleCount * 3);
-  const colors = new Float32Array(particleCount * 3);
-  const sizes = new Float32Array(particleCount);
-
-  const colorPalette = [
-    new THREE.Color(0x0ea5e9), // Cyan
-    new THREE.Color(0xF59E0B), // Gold
-    new THREE.Color(0x6366f1), // Indigo
-    new THREE.Color(0x10B981), // Teal
-  ];
 
   for (let i = 0; i < particleCount; i++) {
-    positions[i * 3]     = (Math.random() - 0.5) * 30;
-    positions[i * 3 + 1] = (Math.random() - 0.5) * 14 + 2;
-    positions[i * 3 + 2] = (Math.random() - 0.5) * 20;
-
-    const c = colorPalette[Math.floor(Math.random() * colorPalette.length)];
-    colors[i * 3]     = c.r;
-    colors[i * 3 + 1] = c.g;
-    colors[i * 3 + 2] = c.b;
-
-    sizes[i] = 0.06 + Math.random() * 0.18;
+    positions[i * 3] = (Math.random() - 0.5) * 24;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 12 + 1;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 16;
   }
 
   particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  particleGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-  // Soft glow texture
+  // Particle Material (soft cyan dust)
   const pCanvas = document.createElement('canvas');
-  pCanvas.width = 32;
-  pCanvas.height = 32;
+  pCanvas.width = 16;
+  pCanvas.height = 16;
   const pCtx = pCanvas.getContext('2d');
-  const grad = pCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
-  grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-  grad.addColorStop(0.3, 'rgba(255, 255, 255, 0.6)');
-  grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  const grad = pCtx.createRadialGradient(8, 8, 0, 8, 8, 8);
+  grad.addColorStop(0, 'rgba(14, 165, 233, 0.8)');
+  grad.addColorStop(1, 'rgba(14, 165, 233, 0)');
   pCtx.fillStyle = grad;
-  pCtx.fillRect(0, 0, 32, 32);
+  pCtx.fillRect(0, 0, 16, 16);
   const pTexture = new THREE.CanvasTexture(pCanvas);
 
   const particleMaterial = new THREE.PointsMaterial({
-    size: 0.15,
+    color: 0x0284c7,
+    size: 0.14,
     map: pTexture,
-    vertexColors: true,
     transparent: true,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
     depthWrite: false,
-    opacity: 0.55
+    opacity: 0.4
   });
 
   particleSystem = new THREE.Points(particleGeometry, particleMaterial);
   scene.add(particleSystem);
-
-  // === FLOATING 3D OBJECTS (5 varied meshes) ===
-  const floatingDefs = [
-    { geo: new THREE.TorusKnotGeometry(0.6, 0.18, 100, 16), color: 0xF59E0B, pos: [6, 2.2, -5], speed: { rx: 0.004, ry: 0.006, floatAmp: 0.3, floatFreq: 0.7 }},
-    { geo: new THREE.TorusGeometry(0.8, 0.1, 16, 100), color: 0x0ea5e9, pos: [-7, -0.5, -6], speed: { rx: 0, ry: -0.005, floatAmp: 0.25, floatFreq: 0.6 }},
-    { geo: new THREE.IcosahedronGeometry(0.45, 0), color: 0x6366f1, pos: [-4, 3.5, -8], speed: { rx: 0.003, ry: 0.004, floatAmp: 0.35, floatFreq: 0.5 }},
-    { geo: new THREE.OctahedronGeometry(0.4, 0), color: 0xEF4444, pos: [4, -1, -7], speed: { rx: -0.005, ry: 0.003, floatAmp: 0.2, floatFreq: 0.8 }},
-    { geo: new THREE.DodecahedronGeometry(0.35, 0), color: 0x10B981, pos: [0, 4, -10], speed: { rx: 0.002, ry: -0.004, floatAmp: 0.4, floatFreq: 0.45 }},
-  ];
-
-  floatingDefs.forEach(def => {
-    const mat = new THREE.MeshPhysicalMaterial({
-      color: def.color,
-      metalness: 0.9,
-      roughness: 0.1,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.1
-    });
-    const mesh = new THREE.Mesh(def.geo, mat);
-    mesh.position.set(...def.pos);
-    mesh.castShadow = true;
-    mesh.userData.speed = def.speed;
-    mesh.userData.baseY = def.pos[1];
-    scene.add(mesh);
-    floatingMeshes.push(mesh);
-  });
-
-  // === AUDIO VISUALIZER RING (32 pulsating spheres) ===
-  const vizCount = 32;
-  const vizRadius = 3.5;
-  const vizSphereGeo = new THREE.SphereGeometry(0.06, 8, 8);
-  const vizSphereMat = new THREE.MeshStandardMaterial({
-    color: 0xF59E0B,
-    emissive: 0xF59E0B,
-    emissiveIntensity: 0.4,
-    metalness: 0.7,
-    roughness: 0.3
-  });
-
-  for (let i = 0; i < vizCount; i++) {
-    const angle = (i / vizCount) * Math.PI * 2;
-    const sphere = new THREE.Mesh(vizSphereGeo, vizSphereMat.clone());
-    sphere.position.set(
-      Math.cos(angle) * vizRadius,
-      -1.2,
-      Math.sin(angle) * vizRadius - 4
-    );
-    sphere.userData.angle = angle;
-    sphere.userData.index = i;
-    scene.add(sphere);
-    vizRingSpheres.push(sphere);
-  }
 
   // Resize Listener
   window.addEventListener('resize', onWindowResize);
@@ -266,66 +173,25 @@ function animate() {
 
   const time = Date.now() * 0.001;
 
-  // === MOUSE PARALLAX CAMERA ===
-  const targetX = cameraBasePos.x + mouseNX * 0.4;
-  const targetY = cameraBasePos.y + mouseNY * 0.25;
-  camera.position.x += (targetX - camera.position.x) * 0.04;
-  camera.position.y += (targetY - camera.position.y) * 0.04;
-  camera.lookAt(0, 0.8, -3);
-
-  // === ENHANCED PARTICLE DRIFT with cursor repulsion ===
+  // Particle drift
   if (particleSystem) {
     const positions = particleSystem.geometry.attributes.position.array;
-    const count = positions.length / 3;
-    // Project mouse into rough world coords for repulsion
-    const cursorWorldX = mouseNX * 12;
-    const cursorWorldY = mouseNY * 6 + 2;
-
-    for (let i = 0; i < count; i++) {
-      // Drift downward
-      positions[i * 3 + 1] -= 0.003;
-      // Lateral sway
-      positions[i * 3] += Math.sin(time * 0.4 + i * 0.7) * 0.0015;
-      positions[i * 3 + 2] += Math.cos(time * 0.3 + i * 1.1) * 0.001;
-
-      // Cursor magnetic repulsion
-      const dx = positions[i * 3] - cursorWorldX;
-      const dy = positions[i * 3 + 1] - cursorWorldY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 3.0) {
-        const force = (3.0 - dist) * 0.008;
-        positions[i * 3]     += (dx / dist) * force;
-        positions[i * 3 + 1] += (dy / dist) * force;
-      }
-
-      // Reset if fallen below floor
-      if (positions[i * 3 + 1] < -2.5) {
-        positions[i * 3 + 1] = 12 + Math.random() * 3;
-        positions[i * 3]     = (Math.random() - 0.5) * 30;
-        positions[i * 3 + 2] = (Math.random() - 0.5) * 20;
+    for (let i = 0; i < positions.length / 3; i++) {
+      positions[i * 3 + 1] -= 0.004;
+      positions[i * 3] += Math.sin(time * 0.5 + i) * 0.002;
+      
+      if (positions[i * 3 + 1] < -2) {
+        positions[i * 3 + 1] = 10;
+        positions[i * 3] = (Math.random() - 0.5) * 24;
       }
     }
     particleSystem.geometry.attributes.position.needsUpdate = true;
   }
 
-  // === FLOATING OBJECTS rotation + hover ===
-  floatingMeshes.forEach(mesh => {
-    const s = mesh.userData.speed;
-    mesh.rotation.x += s.rx;
-    mesh.rotation.y += s.ry;
-    mesh.position.y = mesh.userData.baseY + Math.sin(time * s.floatFreq) * s.floatAmp;
-  });
+  // Float visualizer screen
+  // (3D Screen floating logic removed)
 
-  // === AUDIO VISUALIZER RING pulsation ===
-  vizRingSpheres.forEach((sphere, i) => {
-    const pulse = 0.5 + Math.sin(time * 3 + i * 0.6) * 0.5; // 0..1
-    const scale = 0.6 + pulse * 1.8;
-    sphere.scale.setScalar(scale);
-    sphere.material.emissiveIntensity = 0.2 + pulse * 0.8;
-    // Slight Y bounce
-    sphere.position.y = -1.2 + pulse * 0.15;
-  });
-
+  controls.update();
   renderer.render(scene, camera);
 }
 
@@ -458,6 +324,10 @@ function resetUpload() {
   meProgressPath.style.strokeDashoffset = '800';
   vocalProgressPath.style.strokeDashoffset = '800';
 
+  if (outputProcessingOverlay) {
+    outputProcessingOverlay.style.display = 'none';
+  }
+
   if (sseSource) {
     sseSource.close();
   }
@@ -494,7 +364,7 @@ function loadVideoOn3DScreen(url, isMuted = false, outputUrl = null) {
 
   updatePlaybackUI();
 
-  // Sync controls and waveform lines
+  // Sync controls and waveform lines for original input video
   videoSource.ontimeupdate = () => {
     if (!videoSource.duration) return;
     const progress = (videoSource.currentTime / videoSource.duration) * 100;
@@ -503,7 +373,6 @@ function loadVideoOn3DScreen(url, isMuted = false, outputUrl = null) {
     // Waveform lighting synchronization offset
     const offset = 800 - (800 * (videoSource.currentTime / videoSource.duration));
     meProgressPath.style.strokeDashoffset = offset;
-    vocalProgressPath.style.strokeDashoffset = offset;
 
     timeCurrent.textContent = formatTimeCode(videoSource.currentTime);
     timeTotal.textContent = formatTimeCode(videoSource.duration);
@@ -512,6 +381,20 @@ function loadVideoOn3DScreen(url, isMuted = false, outputUrl = null) {
     if (videoOutput.duration && Math.abs(videoSource.currentTime - videoOutput.currentTime) > 0.2) {
       videoOutput.currentTime = videoSource.currentTime;
     }
+  };
+
+  // Sync controls and waveform lines for dubbed output video
+  videoOutput.ontimeupdate = () => {
+    if (!videoOutput.duration) return;
+    const progress = (videoOutput.currentTime / videoOutput.duration) * 100;
+    if (playbackSliderOutput) playbackSliderOutput.value = progress;
+    
+    // Waveform lighting synchronization offset
+    const offset = 800 - (800 * (videoOutput.currentTime / videoOutput.duration));
+    vocalProgressPath.style.strokeDashoffset = offset;
+
+    if (timeCurrentOutput) timeCurrentOutput.textContent = formatTimeCode(videoOutput.currentTime);
+    if (timeTotalOutput) timeTotalOutput.textContent = formatTimeCode(videoOutput.duration);
   };
 }
 
@@ -523,6 +406,7 @@ function formatTimeCode(seconds) {
 }
 
 function updatePlaybackUI() {
+  // Left Play/Pause icons
   if (videoSource.paused) {
     iconPlay.style.display = 'block';
     iconPause.style.display = 'none';
@@ -531,12 +415,31 @@ function updatePlaybackUI() {
     iconPause.style.display = 'block';
   }
 
+  // Left Mute icons
   if (videoSource.muted) {
     iconUnmute.style.display = 'none';
     iconMute.style.display = 'block';
   } else {
     iconUnmute.style.display = 'block';
     iconMute.style.display = 'none';
+  }
+
+  // Right Play/Pause icons
+  if (videoOutput.paused) {
+    if (iconPlayOutput) iconPlayOutput.style.display = 'block';
+    if (iconPauseOutput) iconPauseOutput.style.display = 'none';
+  } else {
+    if (iconPlayOutput) iconPlayOutput.style.display = 'none';
+    if (iconPauseOutput) iconPauseOutput.style.display = 'block';
+  }
+
+  // Right Mute icons
+  if (videoOutput.muted) {
+    if (iconUnmuteOutput) iconUnmuteOutput.style.display = 'none';
+    if (iconMuteOutput) iconMuteOutput.style.display = 'block';
+  } else {
+    if (iconUnmuteOutput) iconUnmuteOutput.style.display = 'block';
+    if (iconMuteOutput) iconMuteOutput.style.display = 'none';
   }
 }
 
@@ -551,6 +454,11 @@ function updateTaskState(taskEl, status, detail) {
 // 7. Dubbing Process & LangGraph Status SSE
 function startDubbing() {
   if (!projectId) return;
+
+  // Show processing overlay on dubbed screen
+  if (outputProcessingOverlay) {
+    outputProcessingOverlay.style.display = 'flex';
+  }
 
   // Retrieve setting parameter inputs
   const selectedVoiceTier = document.querySelector('input[name="voice-tier"]:checked');
@@ -657,6 +565,10 @@ function connectSSE() {
       isScanning = false;
       isDubbed = true;
       
+      if (outputProcessingOverlay) {
+        outputProcessingOverlay.style.display = 'none';
+      }
+
       statusBadge.textContent = 'COMPLETED';
       statusBadge.className = 'status-badge completed';
 
@@ -674,6 +586,11 @@ function connectSSE() {
     if (job.status === 'failed') {
       sseSource.close();
       isScanning = false;
+      
+      if (outputProcessingOverlay) {
+        outputProcessingOverlay.style.display = 'none';
+      }
+
       statusBadge.textContent = 'FAILED';
       statusBadge.className = 'status-badge failed';
       particleSystem.material.color.setHex(0xef4444);
@@ -694,6 +611,7 @@ function escapeHtml(unsafe) {
 
 // 8. Scrubbing slider and player buttons setup
 function setupPlayerUI() {
+  // --- Left Playbar events ---
   btnPlayPause.addEventListener('click', () => {
     if (videoSource.paused) {
       videoSource.play();
@@ -705,7 +623,6 @@ function setupPlayerUI() {
     updatePlaybackUI();
   });
 
-  // Step frames (0.04s is 1 frame at 25fps)
   btnStepPrev.addEventListener('click', () => {
     const prevTime = Math.max(0, videoSource.currentTime - 0.04);
     videoSource.currentTime = prevTime;
@@ -726,11 +643,55 @@ function setupPlayerUI() {
   });
 
   btnMute.addEventListener('click', () => {
-    const isMuted = !videoSource.muted;
-    videoSource.muted = isMuted;
-    videoOutput.muted = isMuted;
+    videoSource.muted = !videoSource.muted;
     updatePlaybackUI();
   });
+
+  // --- Right Playbar events ---
+  if (btnPlayPauseOutput) {
+    btnPlayPauseOutput.addEventListener('click', () => {
+      if (videoOutput.paused) {
+        videoSource.play();
+        videoOutput.play().catch(() => {});
+      } else {
+        videoSource.pause();
+        videoOutput.pause();
+      }
+      updatePlaybackUI();
+    });
+  }
+
+  if (btnStepPrevOutput) {
+    btnStepPrevOutput.addEventListener('click', () => {
+      const prevTime = Math.max(0, videoOutput.currentTime - 0.04);
+      videoSource.currentTime = prevTime;
+      videoOutput.currentTime = prevTime;
+    });
+  }
+
+  if (btnStepNextOutput) {
+    btnStepNextOutput.addEventListener('click', () => {
+      const nextTime = Math.min(videoOutput.duration || 0, videoOutput.currentTime + 0.04);
+      videoSource.currentTime = nextTime;
+      videoOutput.currentTime = nextTime;
+    });
+  }
+
+  if (playbackSliderOutput) {
+    playbackSliderOutput.addEventListener('input', () => {
+      if (!videoOutput.duration) return;
+      const time = (playbackSliderOutput.value / 100) * videoOutput.duration;
+      videoSource.currentTime = time;
+      videoOutput.currentTime = time;
+    });
+  }
+
+  if (btnMuteOutput) {
+    btnMuteOutput.addEventListener('click', () => {
+      videoOutput.muted = !videoOutput.muted;
+      updatePlaybackUI();
+    });
+  }
 
   // Re-sync triggers a fast holographic scan line visual flash on screen
   btnResync.addEventListener('click', () => {
@@ -766,126 +727,23 @@ function setupThemeToggle() {
       themeToggleBtn.querySelector('.toggle-icon').textContent = '☀️';
       themeToggleBtn.querySelector('.toggle-text').textContent = 'Light Mode';
       
+      // Update Three.js clear color for light environment
       renderer.setClearColor(0xF8FAFC, 1);
       scene.fog.color.setHex(0xF8FAFC);
       gridHelper.material.color.setHex(0xe2e8f0);
-      groundPlane.material.color.setHex(0xd0d5dd);
-      groundPlane.material.opacity = 0.25;
-      ambientLight.intensity = 0.5;
+      ambientLight.intensity = 0.7;
     } else {
       document.body.classList.add('dark-theme');
       themeToggleBtn.querySelector('.toggle-icon').textContent = '🌙';
       themeToggleBtn.querySelector('.toggle-text').textContent = 'Dark Mode';
       
+      // Update Three.js clear color for dark environment
       renderer.setClearColor(0x0B0712, 1);
       scene.fog.color.setHex(0x0B0712);
       gridHelper.material.color.setHex(0x2F1E38);
-      groundPlane.material.color.setHex(0x1a1225);
-      groundPlane.material.opacity = 0.5;
       ambientLight.intensity = 0.2;
     }
   });
-}
-
-// 10. Award-Winning Cinematic Effects Setup
-function initAwardWinningEffects() {
-  // A. Custom cursor glow follower with GSAP spring + mouse parallax tracking
-  const cursor = document.getElementById('cursor-glow');
-  window.addEventListener('mousemove', (e) => {
-    // Track normalized mouse for 3D camera parallax
-    mouseNX = (e.clientX / window.innerWidth) * 2 - 1;  // -1 to 1
-    mouseNY = -((e.clientY / window.innerHeight) * 2 - 1); // -1 to 1 (inverted)
-
-    if (cursor) {
-      gsap.to(cursor, {
-        x: e.clientX,
-        y: e.clientY,
-        duration: 0.12,
-        ease: 'power2.out'
-      });
-    }
-  });
-
-  // B. Card mouse move spotlight and parallax floating tilt
-  const glassCards = document.querySelectorAll('.config-card, .action-card, .sidebar-card, .audio-workstation-panel, .workspace-card');
-  
-  glassCards.forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      
-      // Update spotlight CSS coordinates
-      card.style.setProperty('--mouse-x', `${x}px`);
-      card.style.setProperty('--mouse-y', `${y}px`);
-
-      // Gentle floating tilt parallax rotation (relative to center of card)
-      const centerX = e.clientX - rect.left - rect.width / 2;
-      const centerY = e.clientY - rect.top - rect.height / 2;
-      
-      gsap.to(card, {
-        rotateY: centerX * 0.02,
-        rotateX: -centerY * 0.02,
-        transformPerspective: 800,
-        ease: 'power2.out',
-        duration: 0.35
-      });
-    });
-
-    card.addEventListener('mouseleave', () => {
-      // Restore card to original flat state
-      gsap.to(card, {
-        rotateY: 0,
-        rotateX: 0,
-        ease: 'power2.out',
-        duration: 0.6
-      });
-    });
-  });
-
-  // C. Lenis Butter-smooth inertial scrolling for the left settings column
-  if (typeof Lenis !== 'undefined') {
-    const scrollContainer = document.querySelector('.column-left');
-    if (scrollContainer) {
-      const lenisInstance = new Lenis({
-        wrapper: scrollContainer,
-        content: scrollContainer,
-        duration: 1.1,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true
-      });
-
-      function lenisRaf(time) {
-        lenisInstance.raf(time);
-        requestAnimationFrame(lenisRaf);
-      }
-      requestAnimationFrame(lenisRaf);
-    }
-  }
-
-  // D. GSAP ScrollTrigger reveals/morphs for settings elements
-  if (typeof ScrollTrigger !== 'undefined') {
-    gsap.registerPlugin(ScrollTrigger);
-
-    const inputsList = document.querySelectorAll('.column-left > section');
-    inputsList.forEach(el => {
-      gsap.fromTo(el,
-        { opacity: 0.75, scale: 0.96, y: 15 },
-        {
-          opacity: 1,
-          scale: 1,
-          y: 0,
-          scrollTrigger: {
-            trigger: el,
-            scroller: '.column-left',
-            start: 'top bottom-=25',
-            end: 'top center+=75',
-            scrub: true
-          }
-        }
-      );
-    });
-  }
 }
 
 // DOM Init
@@ -895,7 +753,6 @@ document.addEventListener('DOMContentLoaded', () => {
   setupUpload();
   setupPlayerUI();
   setupThemeToggle();
-  initAwardWinningEffects();
 
   btnStartDub.addEventListener('click', startDubbing);
 });

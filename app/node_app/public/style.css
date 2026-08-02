@@ -95,9 +95,6 @@ body {
   background-color: var(--bg-color);
   transition: background-color 0.3s ease;
   overflow: hidden;
-  /* 3D Perspective Container */
-  perspective: 1200px;
-  perspective-origin: 50% 50%;
 }
 
 /* 2. Left Column settings (20% Width) */
@@ -115,8 +112,6 @@ body {
   scrollbar-width: thin;
   padding-right: 0.25rem;
   padding-bottom: 2rem;
-  /* 3D depth layering */
-  transform-style: preserve-3d;
 }
 
 /* 3. Right Column player workspace (80% Width) */
@@ -128,8 +123,6 @@ body {
   gap: 0.75rem;
   height: 100%;
   overflow: hidden;
-  /* 3D depth layering */
-  transform-style: preserve-3d;
 }
 
 /* Compact Filmmaker Header Banner styling */
@@ -343,41 +336,8 @@ body {
   border-radius: 10px;
   padding: 0.65rem 0.85rem;
   /* Sized down for screen fit */
-  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.4s ease, box-shadow 0.4s ease;
-  position: relative;
-  /* 3D depth + edge lighting */
-  box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.06),
-    inset 1px 1px 0 rgba(255, 255, 255, 0.15),
-    inset -1px -1px 0 rgba(0, 0, 0, 0.05);
-}
-
-/* Depth-staggered cards in left column */
-.column-left > section:nth-child(1) { transform: translateZ(0px); }
-.column-left > section:nth-child(2) { transform: translateZ(8px); }
-.column-left > section:nth-child(3) { transform: translateZ(16px); }
-.column-left > section:nth-child(4) { transform: translateZ(24px); }
-
-/* Workspace card floats slightly forward */
-.workspace-card.flex-compare-workspace {
-  transform: translateZ(5px);
-}
-
-/* Bottom grid cards recede */
-.bottom-grid .sidebar-card,
-.bottom-grid .terminal-section,
-.bottom-grid .audio-workstation-panel {
-  transform: translateZ(-5px);
-}
-
-/* Subtle idle border glow animation */
-@keyframes card-border-pulse {
-  0%, 100% { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.06), inset 1px 1px 0 rgba(255,255,255,0.15), inset -1px -1px 0 rgba(0,0,0,0.05), 0 0 0px transparent; }
-  50% { box-shadow: 0 4px 8px -1px rgba(0,0,0,0.08), inset 1px 1px 0 rgba(255,255,255,0.2), inset -1px -1px 0 rgba(0,0,0,0.06), 0 0 8px rgba(245,158,11,0.06); }
-}
-
-.config-card, .action-card {
-  animation: card-border-pulse 5s ease-in-out infinite;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .card-title {
@@ -658,8 +618,18 @@ select:disabled {
   /* Let videos scale down below native aspect ratios */
 }
 
+.video-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
 .video-box {
   flex: 1;
+  min-height: 0; /* Respect container bounds */
   background-color: #000;
   border-radius: 8px;
   border: 1px solid var(--border-color);
@@ -668,28 +638,7 @@ select:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.5s ease, box-shadow 0.5s ease;
-  /* 3D edge lighting on video frames */
-  box-shadow:
-    0 6px 16px rgba(0, 0, 0, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-/* 3D angled cinema screens — converge inward */
-.videos-container .video-box:first-child {
-  transform: perspective(900px) rotateY(1.5deg);
-}
-.videos-container .video-box:last-child {
-  transform: perspective(900px) rotateY(-1.5deg);
-}
-
-.videos-container .video-box:first-child:hover {
-  transform: perspective(900px) rotateY(0.5deg) scale(1.01);
-  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.15), inset 0 1px 0 rgba(255,255,255,0.1);
-}
-.videos-container .video-box:last-child:hover {
-  transform: perspective(900px) rotateY(-0.5deg) scale(1.01);
-  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.15), inset 0 1px 0 rgba(255,255,255,0.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
 }
 
 .video-box video {
@@ -713,6 +662,90 @@ select:disabled {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Cinematic Processing Overlay on output player */
+.processing-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.95);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  color: var(--text-primary);
+}
+
+body.dark-theme .processing-overlay {
+  background-color: rgba(11, 7, 18, 0.92); /* Dark velvet background */
+}
+
+/* Film reel spinning loader animation */
+.loader-film-reel {
+  width: 44px;
+  height: 44px;
+  border: 4px solid var(--accent-secondary);
+  border-radius: 50%;
+  position: relative;
+  animation: reel-spin 3s linear infinite;
+  box-shadow: 0 0 15px var(--accent-glow);
+}
+
+.reel-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background-color: var(--accent-secondary);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.reel-spoke {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 100%;
+  background-color: var(--accent-secondary);
+}
+
+.spoke-1 { transform: rotate(0deg); }
+.spoke-2 { transform: rotate(60deg); }
+.spoke-3 { transform: rotate(120deg); }
+
+.processing-text {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--accent-secondary-light);
+  animation: text-pulse-cinema 1.5s ease-in-out infinite;
+  margin-top: 0.25rem;
+}
+
+.processing-sub {
+  font-size: 0.58rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+@keyframes reel-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes text-pulse-cinema {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
 }
 
 /* Shared scrubber timeline playbar */
@@ -1285,183 +1318,4 @@ select:disabled {
     grid-template-columns: 100%;
     height: auto;
   }
-}
-
-/* =====================================================================
-   Award-Winning Cinematic Enhancements (Cursor, Spotlight, Glass, Mesh)
-   ===================================================================== */
-
-/* Glassmorphism Overrides */
-.config-card, .action-card, .workspace-card, .glass-panel, .bottom-grid .sidebar-card, .audio-workstation-panel {
-  background: rgba(255, 255, 255, 0.45) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-body.dark-theme .config-card,
-body.dark-theme .action-card,
-body.dark-theme .workspace-card,
-body.dark-theme .glass-panel,
-body.dark-theme .bottom-grid .sidebar-card,
-body.dark-theme .audio-workstation-panel {
-  background: rgba(22, 15, 30, 0.55) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  border: 1px solid rgba(245, 158, 11, 0.12) !important;
-}
-
-/* Custom Cursor Glow dot */
-.cursor-glow {
-  width: 14px;
-  height: 14px;
-  background-color: var(--accent-secondary);
-  border-radius: 50%;
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  z-index: 9999;
-  mix-blend-mode: difference;
-  transform: translate(-50%, -50%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  box-shadow: 0 0 15px var(--accent-secondary), 0 0 30px var(--accent-secondary);
-}
-
-body:hover .cursor-glow {
-  opacity: 0.8;
-}
-
-/* Card Mouse Spotlight Hover Glow effect */
-.config-card::after, .action-card::after, .bottom-grid .sidebar-card::after, .audio-workstation-panel::after, .workspace-card::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(
-    300px circle at var(--mouse-x, 0px) var(--mouse-y, 0px),
-    rgba(255, 255, 255, 0.08),
-    transparent 45%
-  );
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-
-body.dark-theme .config-card::after,
-body.dark-theme .action-card::after,
-body.dark-theme .bottom-grid .sidebar-card::after,
-body.dark-theme .audio-workstation-panel::after,
-body.dark-theme .workspace-card::after {
-  background: radial-gradient(
-    250px circle at var(--mouse-x, 0px) var(--mouse-y, 0px),
-    rgba(245, 158, 11, 0.12),
-    transparent 45%
-  );
-}
-
-.config-card:hover::after, .action-card:hover::after, .bottom-grid .sidebar-card:hover::after, .audio-workstation-panel:hover::after, .workspace-card:hover::after {
-  opacity: 1;
-}
-
-/* Elevate card contents above the hover spotlight background gradient */
-.config-card > *, .action-card > *, .bottom-grid .sidebar-card > *, .audio-workstation-panel > *, .workspace-card > * {
-  position: relative;
-  z-index: 2;
-}
-
-/* Infinite Animated Gradient Mesh Background */
-.mesh-glow-bg {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: -3;
-  pointer-events: none;
-  background: radial-gradient(at 10% 20%, rgba(14, 165, 233, 0.04) 0px, transparent 50%),
-              radial-gradient(at 90% 10%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
-              radial-gradient(at 50% 80%, rgba(226, 135, 67, 0.04) 0px, transparent 50%),
-              radial-gradient(at 80% 90%, rgba(239, 68, 68, 0.04) 0px, transparent 50%);
-  filter: blur(50px);
-  background-size: 200% 200%;
-  animation: mesh-anim 22s infinite alternate ease-in-out;
-}
-
-body.dark-theme .mesh-glow-bg {
-  background: radial-gradient(at 10% 20%, rgba(14, 165, 233, 0.09) 0px, transparent 50%),
-              radial-gradient(at 90% 10%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-              radial-gradient(at 50% 80%, rgba(245, 158, 11, 0.09) 0px, transparent 50%),
-              radial-gradient(at 80% 90%, rgba(239, 68, 68, 0.08) 0px, transparent 50%);
-  background-size: 200% 200%;
-}
-
-@keyframes mesh-anim {
-  0% {
-    background-position: 0% 0%, 100% 100%, 50% 50%, 80% 80%;
-  }
-  50% {
-    background-position: 30% 20%, 70% 80%, 20% 90%, 90% 10%;
-  }
-  100% {
-    background-position: 80% 90%, 10% 10%, 90% 20%, 30% 70%;
-  }
-}
-
-/* =====================================================================
-   Cinematic Vignette Depth-of-Field Overlay
-   ===================================================================== */
-.scene-depth-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  z-index: 1;
-  background: radial-gradient(
-    ellipse 80% 70% at 50% 50%,
-    transparent 55%,
-    rgba(0, 0, 0, 0.08) 100%
-  );
-}
-
-body.dark-theme .scene-depth-overlay {
-  background: radial-gradient(
-    ellipse 80% 70% at 50% 50%,
-    transparent 45%,
-    rgba(0, 0, 0, 0.35) 100%
-  );
-}
-
-/* Dark-mode enhanced 3D card edge lighting */
-body.dark-theme .config-card,
-body.dark-theme .action-card {
-  box-shadow:
-    0 4px 10px -1px rgba(0, 0, 0, 0.3),
-    inset 1px 1px 0 rgba(245, 158, 11, 0.06),
-    inset -1px -1px 0 rgba(0, 0, 0, 0.2);
-}
-
-body.dark-theme .video-box {
-  box-shadow:
-    0 8px 20px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(245, 158, 11, 0.05);
-}
-
-/* Dark-mode card border pulse with gold tint */
-body.dark-theme .config-card,
-body.dark-theme .action-card {
-  animation: card-border-pulse-dark 5s ease-in-out infinite;
-}
-
-@keyframes card-border-pulse-dark {
-  0%, 100% { box-shadow: 0 4px 10px -1px rgba(0,0,0,0.3), inset 1px 1px 0 rgba(245,158,11,0.06), inset -1px -1px 0 rgba(0,0,0,0.2), 0 0 0px transparent; }
-  50% { box-shadow: 0 4px 12px -1px rgba(0,0,0,0.35), inset 1px 1px 0 rgba(245,158,11,0.1), inset -1px -1px 0 rgba(0,0,0,0.25), 0 0 12px rgba(245,158,11,0.08); }
 }
