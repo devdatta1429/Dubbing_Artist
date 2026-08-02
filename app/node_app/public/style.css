@@ -380,8 +380,8 @@ body {
 .audio-workstation-panel {
   background: var(--panel-bg) !important;
   border: 1px solid var(--border-color) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(8px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35), 0 0 1px rgba(255, 255, 255, 0.2) !important;
   border-radius: 20px !important;
   animation: borderGlow 12s infinite ease-in-out;
@@ -1357,8 +1357,8 @@ body:not(.dark-theme) .processing-overlay {
 .btn-download-dubbed,
 .btn-theme-toggle,
 .cinema-ticket {
-  backdrop-filter: blur(12px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+  backdrop-filter: blur(6px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(120%) !important;
   background: rgba(255, 255, 255, 0.05) !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
   color: #ffffff !important;
@@ -1426,8 +1426,8 @@ body:not(.dark-theme) .processing-overlay {
 .playback-controls-bar {
   background: rgba(255, 255, 255, 0.03) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
   border-radius: 12px !important;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
 }
@@ -1503,8 +1503,8 @@ p, label, span, h2, h3, li {
   border-radius: 14px !important;
   border: 2px dashed var(--accent-secondary) !important;
   background: rgba(18, 20, 28, 0.92) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
   margin-top: 0 !important;
   z-index: 10;
 }
