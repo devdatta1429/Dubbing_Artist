@@ -354,12 +354,19 @@ function loadVideoOn3DScreen(url, isMuted = false, outputUrl = null) {
 
   videoSource.play().catch(err => console.log("User interaction required for voice play.", err));
   
-  // Setup Output Video Player
-  videoOutput.src = outputUrl || url;
-  videoOutput.load();
-  videoOutput.muted = isMuted;
-  videoOutput.loop = true;
-  videoOutput.play().catch(err => {});
+  // Setup Output Video Player ONLY if outputUrl (completed dub) is provided
+  if (outputUrl) {
+    videoOutput.src = outputUrl;
+    videoOutput.load();
+    videoOutput.muted = isMuted;
+    videoOutput.loop = true;
+    videoOutput.play().catch(err => {});
+  } else {
+    videoOutput.pause();
+    videoOutput.src = '';
+    videoOutput.removeAttribute('src');
+    videoOutput.load();
+  }
 
   updatePlaybackUI();
 
