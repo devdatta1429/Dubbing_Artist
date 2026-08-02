@@ -1472,6 +1472,10 @@ p, label, span, h2, h3, li {
 }
 
 /* Prevent box size reduction after video selection & style file badge like the upload zone */
+.column-left .action-card {
+  position: relative !important;
+}
+
 .drop-zone {
   min-height: 80px !important;
   display: flex !important;
@@ -1480,8 +1484,16 @@ p, label, span, h2, h3, li {
   align-items: center !important;
 }
 
-.file-badge {
-  min-height: 80px !important;
+#upload-zone {
+  display: flex !important; /* Force drop-zone to remain layout-active */
+}
+
+.file-badge:not([style*="display: none"]) {
+  position: absolute !important;
+  top: 0.45rem !important; /* Match top padding of the parent card */
+  left: 0.65rem !important; /* Match left padding of the parent card */
+  width: calc(100% - 1.3rem) !important;
+  height: 80px !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: center !important;
@@ -1489,9 +1501,12 @@ p, label, span, h2, h3, li {
   gap: 0.35rem !important;
   padding: 0.75rem !important;
   border-radius: 14px !important;
-  border: 2px dashed rgba(255, 255, 255, 0.15) !important;
-  background: rgba(255, 255, 255, 0.02) !important;
+  border: 2px dashed var(--accent-secondary) !important;
+  background: rgba(18, 20, 28, 0.92) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
   margin-top: 0 !important;
+  z-index: 10;
 }
 
 .file-badge .file-name {
