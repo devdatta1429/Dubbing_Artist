@@ -123,8 +123,8 @@ function initThree() {
   gridHelper.material.transparent = true;
   scene.add(gridHelper);
 
-  // Floating Particle System
-  const particleCount = 400;
+  // Floating Particle System (Drifting Snow)
+  const particleCount = 600;
   const particleGeometry = new THREE.BufferGeometry();
   const positions = new Float32Array(particleCount * 3);
 
@@ -136,26 +136,26 @@ function initThree() {
 
   particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
-  // Particle Material (soft cyan dust)
+  // Particle Material (Soft glowing white snowflakes)
   const pCanvas = document.createElement('canvas');
   pCanvas.width = 16;
   pCanvas.height = 16;
   const pCtx = pCanvas.getContext('2d');
   const grad = pCtx.createRadialGradient(8, 8, 0, 8, 8, 8);
-  grad.addColorStop(0, 'rgba(14, 165, 233, 0.8)');
-  grad.addColorStop(1, 'rgba(14, 165, 233, 0)');
+  grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+  grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
   pCtx.fillStyle = grad;
   pCtx.fillRect(0, 0, 16, 16);
   const pTexture = new THREE.CanvasTexture(pCanvas);
 
   const particleMaterial = new THREE.PointsMaterial({
-    color: 0x0284c7,
-    size: 0.14,
+    color: 0xffffff,
+    size: 0.22,
     map: pTexture,
     transparent: true,
     blending: THREE.NormalBlending,
     depthWrite: false,
-    opacity: 0.4
+    opacity: 0.7
   });
 
   particleSystem = new THREE.Points(particleGeometry, particleMaterial);
@@ -173,15 +173,15 @@ function animate() {
 
   const time = Date.now() * 0.001;
 
-  // Particle drift
+  // Particle drift (snowfall effect)
   if (particleSystem) {
     const positions = particleSystem.geometry.attributes.position.array;
     for (let i = 0; i < positions.length / 3; i++) {
-      positions[i * 3 + 1] -= 0.004;
-      positions[i * 3] += Math.sin(time * 0.5 + i) * 0.002;
+      positions[i * 3 + 1] -= 0.012; // Slow gentle vertical fall speed
+      positions[i * 3] += Math.sin(time * 0.4 + i) * 0.004; // Smooth horizontal swaying
       
-      if (positions[i * 3 + 1] < -2) {
-        positions[i * 3 + 1] = 10;
+      if (positions[i * 3 + 1] < -3) {
+        positions[i * 3 + 1] = 12; // Spawn back at top
         positions[i * 3] = (Math.random() - 0.5) * 24;
       }
     }
@@ -724,4 +724,10 @@ document.addEventListener('DOMContentLoaded', () => {
   setupThemeToggle();
 
   btnStartDub.addEventListener('click', startDubbing);
+
+  // Slow down the background video to make it calm and pleasant
+  const bgVideo = document.getElementById('bg-video');
+  if (bgVideo) {
+    bgVideo.playbackRate = 0.45;
+  }
 });
