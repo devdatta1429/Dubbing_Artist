@@ -622,14 +622,12 @@ select:disabled {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  min-width: 0;
-  overflow: hidden;
+  gap: 0.4rem;
+  min-height: 0;
 }
 
 .video-box {
   flex: 1;
-  min-height: 0; /* Respect container bounds */
   background-color: #000;
   border-radius: 8px;
   border: 1px solid var(--border-color);
@@ -648,6 +646,50 @@ select:disabled {
   object-fit: contain;
 }
 
+/* Processing overlay styles on output video */
+.processing-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(11, 7, 18, 0.85); /* Dark cinematic overlay background */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: all 0.3s ease;
+}
+
+body:not(.dark-theme) .processing-overlay {
+  background: rgba(248, 250, 252, 0.9); /* Light mode clear slate overlay */
+}
+
+.processing-overlay .spinner {
+  border: 3px solid rgba(226, 135, 67, 0.15);
+  border-radius: 50%;
+  border-top: 3px solid var(--accent-secondary);
+  width: 32px;
+  height: 32px;
+  animation: spin 1.2s linear infinite;
+  margin-bottom: 0.5rem;
+}
+
+.processing-overlay .overlay-text {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--accent-secondary);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
 .video-title-badge {
   position: absolute;
   top: 0.5rem;
@@ -662,90 +704,6 @@ select:disabled {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-/* Cinematic Processing Overlay on output player */
-.processing-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(255, 255, 255, 0.95);
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  color: var(--text-primary);
-}
-
-body.dark-theme .processing-overlay {
-  background-color: rgba(11, 7, 18, 0.92); /* Dark velvet background */
-}
-
-/* Film reel spinning loader animation */
-.loader-film-reel {
-  width: 44px;
-  height: 44px;
-  border: 4px solid var(--accent-secondary);
-  border-radius: 50%;
-  position: relative;
-  animation: reel-spin 3s linear infinite;
-  box-shadow: 0 0 15px var(--accent-glow);
-}
-
-.reel-circle {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  background-color: var(--accent-secondary);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.reel-spoke {
-  position: absolute;
-  top: 0;
-  left: calc(50% - 1px);
-  width: 2px;
-  height: 100%;
-  background-color: var(--accent-secondary);
-}
-
-.spoke-1 { transform: rotate(0deg); }
-.spoke-2 { transform: rotate(60deg); }
-.spoke-3 { transform: rotate(120deg); }
-
-.processing-text {
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  color: var(--accent-secondary-light);
-  animation: text-pulse-cinema 1.5s ease-in-out infinite;
-  margin-top: 0.25rem;
-}
-
-.processing-sub {
-  font-size: 0.58rem;
-  color: var(--text-muted);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-@keyframes reel-spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-@keyframes text-pulse-cinema {
-  0% { opacity: 0.6; }
-  50% { opacity: 1; }
-  100% { opacity: 0.6; }
 }
 
 /* Shared scrubber timeline playbar */

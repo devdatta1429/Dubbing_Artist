@@ -15,17 +15,17 @@ const logTerminal = document.getElementById('log-terminal');
 const selectTarget = document.getElementById('select-target');
 const videoSource = document.getElementById('video-source');
 const videoOutput = document.getElementById('video-output');
-const btnPlayPause = document.getElementById('btn-play-pause');
-const iconPlay = document.getElementById('icon-play');
-const iconPause = document.getElementById('icon-pause');
-const btnStepPrev = document.getElementById('btn-step-prev');
-const btnStepNext = document.getElementById('btn-step-next');
-const playbackSlider = document.getElementById('playback-slider');
-const btnMute = document.getElementById('btn-mute');
-const iconUnmute = document.getElementById('icon-unmute');
-const iconMute = document.getElementById('icon-mute');
-const timeCurrent = document.getElementById('time-current');
-const timeTotal = document.getElementById('time-total');
+const btnPlayPauseSource = document.getElementById('btn-play-pause-source');
+const iconPlaySource = document.getElementById('icon-play-source');
+const iconPauseSource = document.getElementById('icon-pause-source');
+const btnStepPrevSource = document.getElementById('btn-step-prev-source');
+const btnStepNextSource = document.getElementById('btn-step-next-source');
+const playbackSliderSource = document.getElementById('playback-slider-source');
+const btnMuteSource = document.getElementById('btn-mute-source');
+const iconUnmuteSource = document.getElementById('icon-unmute-source');
+const iconMuteSource = document.getElementById('icon-mute-source');
+const timeCurrentSource = document.getElementById('time-current-source');
+const timeTotalSource = document.getElementById('time-total-source');
 
 const btnPlayPauseOutput = document.getElementById('btn-play-pause-output');
 const iconPlayOutput = document.getElementById('icon-play-output');
@@ -38,10 +38,10 @@ const iconUnmuteOutput = document.getElementById('icon-unmute-output');
 const iconMuteOutput = document.getElementById('icon-mute-output');
 const timeCurrentOutput = document.getElementById('time-current-output');
 const timeTotalOutput = document.getElementById('time-total-output');
-const outputProcessingOverlay = document.getElementById('output-processing-overlay');
 
 const btnDownloadDubbed = document.getElementById('btn-download-dubbed');
 const btnResync = document.getElementById('btn-resync');
+const processingOverlay = document.getElementById('processing-overlay');
 
 const meProgressPath = document.getElementById('me-progress-path');
 const vocalProgressPath = document.getElementById('vocal-progress-path');
@@ -320,13 +320,12 @@ function resetUpload() {
   videoOutput.removeAttribute('src');
   videoOutput.load();
   
+  // Hide processing overlay
+  processingOverlay.style.display = 'none';
+  
   // Waveform progress reset
   meProgressPath.style.strokeDashoffset = '800';
   vocalProgressPath.style.strokeDashoffset = '800';
-
-  if (outputProcessingOverlay) {
-    outputProcessingOverlay.style.display = 'none';
-  }
 
   if (sseSource) {
     sseSource.close();
@@ -364,37 +363,32 @@ function loadVideoOn3DScreen(url, isMuted = false, outputUrl = null) {
 
   updatePlaybackUI();
 
-  // Sync controls and waveform lines for original input video
+  // Original Input Video progress & timeline sync
   videoSource.ontimeupdate = () => {
     if (!videoSource.duration) return;
     const progress = (videoSource.currentTime / videoSource.duration) * 100;
-    playbackSlider.value = progress;
+    playbackSliderSource.value = progress;
     
-    // Waveform lighting synchronization offset
+    // Waveform lighting synchronization offset (Original M&E Track)
     const offset = 800 - (800 * (videoSource.currentTime / videoSource.duration));
     meProgressPath.style.strokeDashoffset = offset;
 
-    timeCurrent.textContent = formatTimeCode(videoSource.currentTime);
-    timeTotal.textContent = formatTimeCode(videoSource.duration);
-
-    // Synchronize videoOutput if it drifts
-    if (videoOutput.duration && Math.abs(videoSource.currentTime - videoOutput.currentTime) > 0.2) {
-      videoOutput.currentTime = videoSource.currentTime;
-    }
+    timeCurrentSource.textContent = formatTimeCode(videoSource.currentTime);
+    timeTotalSource.textContent = formatTimeCode(videoSource.duration);
   };
 
-  // Sync controls and waveform lines for dubbed output video
+  // Cloned Output Video progress & timeline sync
   videoOutput.ontimeupdate = () => {
     if (!videoOutput.duration) return;
     const progress = (videoOutput.currentTime / videoOutput.duration) * 100;
-    if (playbackSliderOutput) playbackSliderOutput.value = progress;
+    playbackSliderOutput.value = progress;
     
-    // Waveform lighting synchronization offset
+    // Waveform lighting synchronization offset (Cloned Vocal Track)
     const offset = 800 - (800 * (videoOutput.currentTime / videoOutput.duration));
     vocalProgressPath.style.strokeDashoffset = offset;
 
-    if (timeCurrentOutput) timeCurrentOutput.textContent = formatTimeCode(videoOutput.currentTime);
-    if (timeTotalOutput) timeTotalOutput.textContent = formatTimeCode(videoOutput.duration);
+    timeCurrentOutput.textContent = formatTimeCode(videoOutput.currentTime);
+    timeTotalOutput.textContent = formatTimeCode(videoOutput.duration);
   };
 }
 
@@ -406,40 +400,40 @@ function formatTimeCode(seconds) {
 }
 
 function updatePlaybackUI() {
-  // Left Play/Pause icons
+  // Update Source Play/Pause icons
   if (videoSource.paused) {
-    iconPlay.style.display = 'block';
-    iconPause.style.display = 'none';
+    iconPlaySource.style.display = 'block';
+    iconPauseSource.style.display = 'none';
   } else {
-    iconPlay.style.display = 'none';
-    iconPause.style.display = 'block';
+    iconPlaySource.style.display = 'none';
+    iconPauseSource.style.display = 'block';
   }
 
-  // Left Mute icons
-  if (videoSource.muted) {
-    iconUnmute.style.display = 'none';
-    iconMute.style.display = 'block';
-  } else {
-    iconUnmute.style.display = 'block';
-    iconMute.style.display = 'none';
-  }
-
-  // Right Play/Pause icons
+  // Update Output Play/Pause icons
   if (videoOutput.paused) {
-    if (iconPlayOutput) iconPlayOutput.style.display = 'block';
-    if (iconPauseOutput) iconPauseOutput.style.display = 'none';
+    iconPlayOutput.style.display = 'block';
+    iconPauseOutput.style.display = 'none';
   } else {
-    if (iconPlayOutput) iconPlayOutput.style.display = 'none';
-    if (iconPauseOutput) iconPauseOutput.style.display = 'block';
+    iconPlayOutput.style.display = 'none';
+    iconPauseOutput.style.display = 'block';
   }
 
-  // Right Mute icons
-  if (videoOutput.muted) {
-    if (iconUnmuteOutput) iconUnmuteOutput.style.display = 'none';
-    if (iconMuteOutput) iconMuteOutput.style.display = 'block';
+  // Update Source Mute icons
+  if (videoSource.muted) {
+    iconUnmuteSource.style.display = 'none';
+    iconMuteSource.style.display = 'block';
   } else {
-    if (iconUnmuteOutput) iconUnmuteOutput.style.display = 'block';
-    if (iconMuteOutput) iconMuteOutput.style.display = 'none';
+    iconUnmuteSource.style.display = 'block';
+    iconMuteSource.style.display = 'none';
+  }
+
+  // Update Output Mute icons
+  if (videoOutput.muted) {
+    iconUnmuteOutput.style.display = 'none';
+    iconMuteOutput.style.display = 'block';
+  } else {
+    iconUnmuteOutput.style.display = 'block';
+    iconMuteOutput.style.display = 'none';
   }
 }
 
@@ -454,11 +448,6 @@ function updateTaskState(taskEl, status, detail) {
 // 7. Dubbing Process & LangGraph Status SSE
 function startDubbing() {
   if (!projectId) return;
-
-  // Show processing overlay on dubbed screen
-  if (outputProcessingOverlay) {
-    outputProcessingOverlay.style.display = 'flex';
-  }
 
   // Retrieve setting parameter inputs
   const selectedVoiceTier = document.querySelector('input[name="voice-tier"]:checked');
@@ -482,6 +471,9 @@ function startDubbing() {
   
   resetPipelineTasks();
   updateTaskState(taskAudioExtract, 'running', 'Extracting...');
+
+  // Show processing overlay on cloned video box
+  processingOverlay.style.display = 'flex';
 
   isScanning = true;
   particleSystem.material.color.setHex(0x6366f1); // Indigo color for model run
@@ -565,10 +557,6 @@ function connectSSE() {
       isScanning = false;
       isDubbed = true;
       
-      if (outputProcessingOverlay) {
-        outputProcessingOverlay.style.display = 'none';
-      }
-
       statusBadge.textContent = 'COMPLETED';
       statusBadge.className = 'status-badge completed';
 
@@ -578,6 +566,9 @@ function connectSSE() {
       // Load input video in left player, and dubbed video in right player comparison!
       loadVideoOn3DScreen(currentVideoUrl, false, job.outputVideo);
       
+      // Hide processing overlay
+      processingOverlay.style.display = 'none';
+      
       btnDownloadDubbed.href = job.outputVideo;
       btnDownloadDubbed.style.display = 'flex';
     }
@@ -586,14 +577,12 @@ function connectSSE() {
     if (job.status === 'failed') {
       sseSource.close();
       isScanning = false;
-      
-      if (outputProcessingOverlay) {
-        outputProcessingOverlay.style.display = 'none';
-      }
-
       statusBadge.textContent = 'FAILED';
       statusBadge.className = 'status-badge failed';
       particleSystem.material.color.setHex(0xef4444);
+      
+      // Hide processing overlay
+      processingOverlay.style.display = 'none';
     }
   };
 
@@ -611,87 +600,67 @@ function escapeHtml(unsafe) {
 
 // 8. Scrubbing slider and player buttons setup
 function setupPlayerUI() {
-  // --- Left Playbar events ---
-  btnPlayPause.addEventListener('click', () => {
+  // Source: Play/Pause button
+  btnPlayPauseSource.addEventListener('click', () => {
     if (videoSource.paused) {
-      videoSource.play();
-      videoOutput.play().catch(() => {});
+      videoSource.play().catch(() => {});
     } else {
       videoSource.pause();
+    }
+    updatePlaybackUI();
+  });
+
+  // Output: Play/Pause button
+  btnPlayPauseOutput.addEventListener('click', () => {
+    if (videoOutput.paused) {
+      videoOutput.play().catch(() => {});
+    } else {
       videoOutput.pause();
     }
     updatePlaybackUI();
   });
 
-  btnStepPrev.addEventListener('click', () => {
-    const prevTime = Math.max(0, videoSource.currentTime - 0.04);
-    videoSource.currentTime = prevTime;
-    videoOutput.currentTime = prevTime;
+  // Source: Step frames (0.04s is 1 frame at 25fps)
+  btnStepPrevSource.addEventListener('click', () => {
+    videoSource.currentTime = Math.max(0, videoSource.currentTime - 0.04);
   });
 
-  btnStepNext.addEventListener('click', () => {
-    const nextTime = Math.min(videoSource.duration || 0, videoSource.currentTime + 0.04);
-    videoSource.currentTime = nextTime;
-    videoOutput.currentTime = nextTime;
+  btnStepNextSource.addEventListener('click', () => {
+    videoSource.currentTime = Math.min(videoSource.duration || 0, videoSource.currentTime + 0.04);
   });
 
-  playbackSlider.addEventListener('input', () => {
+  // Output: Step frames
+  btnStepPrevOutput.addEventListener('click', () => {
+    videoOutput.currentTime = Math.max(0, videoOutput.currentTime - 0.04);
+  });
+
+  btnStepNextOutput.addEventListener('click', () => {
+    videoOutput.currentTime = Math.min(videoOutput.duration || 0, videoOutput.currentTime + 0.04);
+  });
+
+  // Source: Timeline Slider
+  playbackSliderSource.addEventListener('input', () => {
     if (!videoSource.duration) return;
-    const time = (playbackSlider.value / 100) * videoSource.duration;
-    videoSource.currentTime = time;
-    videoOutput.currentTime = time;
+    videoSource.currentTime = (playbackSliderSource.value / 100) * videoSource.duration;
   });
 
-  btnMute.addEventListener('click', () => {
+  // Output: Timeline Slider
+  playbackSliderOutput.addEventListener('input', () => {
+    if (!videoOutput.duration) return;
+    videoOutput.currentTime = (playbackSliderOutput.value / 100) * videoOutput.duration;
+  });
+
+  // Source: Mute/Unmute button
+  btnMuteSource.addEventListener('click', () => {
     videoSource.muted = !videoSource.muted;
     updatePlaybackUI();
   });
 
-  // --- Right Playbar events ---
-  if (btnPlayPauseOutput) {
-    btnPlayPauseOutput.addEventListener('click', () => {
-      if (videoOutput.paused) {
-        videoSource.play();
-        videoOutput.play().catch(() => {});
-      } else {
-        videoSource.pause();
-        videoOutput.pause();
-      }
-      updatePlaybackUI();
-    });
-  }
-
-  if (btnStepPrevOutput) {
-    btnStepPrevOutput.addEventListener('click', () => {
-      const prevTime = Math.max(0, videoOutput.currentTime - 0.04);
-      videoSource.currentTime = prevTime;
-      videoOutput.currentTime = prevTime;
-    });
-  }
-
-  if (btnStepNextOutput) {
-    btnStepNextOutput.addEventListener('click', () => {
-      const nextTime = Math.min(videoOutput.duration || 0, videoOutput.currentTime + 0.04);
-      videoSource.currentTime = nextTime;
-      videoOutput.currentTime = nextTime;
-    });
-  }
-
-  if (playbackSliderOutput) {
-    playbackSliderOutput.addEventListener('input', () => {
-      if (!videoOutput.duration) return;
-      const time = (playbackSliderOutput.value / 100) * videoOutput.duration;
-      videoSource.currentTime = time;
-      videoOutput.currentTime = time;
-    });
-  }
-
-  if (btnMuteOutput) {
-    btnMuteOutput.addEventListener('click', () => {
-      videoOutput.muted = !videoOutput.muted;
-      updatePlaybackUI();
-    });
-  }
+  // Output: Mute/Unmute button
+  btnMuteOutput.addEventListener('click', () => {
+    videoOutput.muted = !videoOutput.muted;
+    updatePlaybackUI();
+  });
 
   // Re-sync triggers a fast holographic scan line visual flash on screen
   btnResync.addEventListener('click', () => {
