@@ -77,17 +77,17 @@ let isLightTheme = true;
 function initThree() {
   // Scene
   scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0xF8FAFC, 0.035); // Light fog for Porcelain background
+  scene.fog = new THREE.FogExp2(0x080a10, 0.02); // Dark cinematic fog
 
   // Camera
   camera = new THREE.PerspectiveCamera(40, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
   camera.position.set(0, 1.8, 10.5);
 
   // Renderer
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setSize(canvas.clientWidth, canvas.clientHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0xF8FAFC, 1);
+  renderer.setClearColor(0x000000, 0); // Transparent canvas background
   renderer.shadowMap.enabled = true;
 
   // Controls
@@ -696,9 +696,9 @@ function setupThemeToggle() {
       themeToggleBtn.querySelector('.toggle-icon').textContent = '☀️';
       themeToggleBtn.querySelector('.toggle-text').textContent = 'Light Mode';
       
-      // Update Three.js clear color for light environment
-      renderer.setClearColor(0xF8FAFC, 1);
-      scene.fog.color.setHex(0xF8FAFC);
+      // Keep WebGL canvas transparent
+      renderer.setClearColor(0x000000, 0);
+      scene.fog.color.setHex(0x05080c);
       gridHelper.material.color.setHex(0xe2e8f0);
       ambientLight.intensity = 0.7;
     } else {
@@ -706,9 +706,9 @@ function setupThemeToggle() {
       themeToggleBtn.querySelector('.toggle-icon').textContent = '🌙';
       themeToggleBtn.querySelector('.toggle-text').textContent = 'Dark Mode';
       
-      // Update Three.js clear color for dark environment
-      renderer.setClearColor(0x0B0712, 1);
-      scene.fog.color.setHex(0x0B0712);
+      // Keep WebGL canvas transparent
+      renderer.setClearColor(0x000000, 0);
+      scene.fog.color.setHex(0x080a10);
       gridHelper.material.color.setHex(0x2F1E38);
       ambientLight.intensity = 0.2;
     }

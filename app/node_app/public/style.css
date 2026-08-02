@@ -3,16 +3,15 @@
    ===================================================================== */
 
 :root {
-  /* Light Mode Color Palette (Porcelain & Soft Accents) */
-  --bg-color: #F8FAFC;
-  --panel-bg: #FFFFFF;
-  --border-color: #E2E8F0;
-  --border-outer: #CBD5E1;
-  /* Outer poster frame */
+  /* Translucent Glass Variables (Glass Light Mode) */
+  --bg-color: transparent;
+  --panel-bg: rgba(255, 255, 255, 0.08);
+  --border-color: rgba(255, 255, 255, 0.12);
+  --border-outer: rgba(255, 255, 255, 0.08);
 
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #94A3B8;
+  --text-primary: #FFFFFF;
+  --text-secondary: rgba(255, 255, 255, 0.7);
+  --text-muted: rgba(255, 255, 255, 0.45);
 
   /* Accents (Director's Chair Orange/Gold & Cinema Red) */
   --accent-primary: #DC2626;
@@ -20,12 +19,12 @@
   --accent-secondary: #E28743;
   /* Warm Orange/Gold */
   --accent-secondary-light: #F59E0B;
-  --accent-glow: rgba(226, 135, 67, 0.15);
+  --accent-glow: rgba(226, 135, 67, 0.25);
 
   /* Ticket stub specific */
-  --ticket-bg: #FEF3C7;
-  --ticket-border: #D97706;
-  --ticket-text: #B45309;
+  --ticket-bg: rgba(254, 243, 199, 0.15);
+  --ticket-border: rgba(217, 119, 6, 0.4);
+  --ticket-text: #F59E0B;
 
   /* Sweeping backdrop spotlights */
   --spotlight-color: rgba(226, 135, 67, 0.02);
@@ -41,24 +40,21 @@
 }
 
 body.dark-theme {
-  /* Dark Cinema Mode (Velvet shadow & Golden details) */
-  --bg-color: #0B0712;
-  /* Rich dark velvet shadow */
-  --panel-bg: #160F1E;
-  /* Uniform card background */
-  --border-color: #2F1E38;
-  --border-outer: #F59E0B;
-  /* Classic Gold Poster Border */
+  /* Translucent Glass Variables (Glass Dark Mode) */
+  --bg-color: transparent;
+  --panel-bg: rgba(18, 20, 28, 0.22);
+  --border-color: rgba(255, 255, 255, 0.10);
+  --border-outer: rgba(255, 255, 255, 0.08);
 
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #475569;
+  --text-primary: #FFFFFF;
+  --text-secondary: rgba(255, 255, 255, 0.65);
+  --text-muted: rgba(255, 255, 255, 0.40);
 
   /* Accents */
   --accent-primary: #EF4444;
   --accent-secondary: #F59E0B;
   --accent-secondary-light: #FBBF24;
-  --accent-glow: rgba(245, 158, 11, 0.2);
+  --accent-glow: rgba(245, 158, 11, 0.3);
 
   /* Sweeping backdrop spotlights */
   --spotlight-color: rgba(245, 158, 11, 0.05);
@@ -74,14 +70,63 @@ body.dark-theme {
 body {
   font-family: var(--font-sans);
   color: var(--text-primary);
-  background-color: var(--bg-color);
+  background-color: transparent;
   height: 100vh;
   /* Exactly one screen height */
   overflow: hidden;
   /* No scrollbars on body */
-  border: 12px solid var(--border-outer);
-  /* Thick outer movie poster frame */
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  border: 12px solid rgba(255, 255, 255, 0.05); /* Premium glass outer frame */
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Fullscreen Background Video & Dark Overlay */
+#bg-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  z-index: -100;
+  pointer-events: none;
+}
+
+.bg-video-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 8, 12, 0.55),
+    rgba(8, 10, 16, 0.82)
+  );
+  z-index: -99;
+  pointer-events: none;
+}
+
+/* Cinematic Spotlights (Left Orange, Right Teal) */
+.cinematic-glow-left {
+  position: fixed;
+  top: 20%;
+  left: -10%;
+  width: 50%;
+  height: 60%;
+  background: radial-gradient(circle, rgba(226, 135, 67, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: -98;
+}
+
+.cinematic-glow-right {
+  position: fixed;
+  top: 20%;
+  right: -10%;
+  width: 50%;
+  height: 60%;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: -98;
 }
 
 /* 1. Main Grid Layout (Left 20% | Right 80% - Fits 1 Screen) */
@@ -92,8 +137,7 @@ body {
   height: calc(100vh - 24px);
   /* Full height minus body border */
   box-sizing: border-box;
-  background-color: var(--bg-color);
-  transition: background-color 0.3s ease;
+  background-color: transparent;
   overflow: hidden;
 }
 
@@ -330,14 +374,39 @@ body {
 .config-card,
 .action-card,
 .workspace-card,
-.glass-panel {
-  background-color: var(--panel-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 0.65rem 0.85rem;
-  /* Sized down for screen fit */
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
-  transition: background-color 0.3s ease, border-color 0.3s ease;
+.glass-panel,
+.bottom-grid .sidebar-card,
+.bottom-grid .terminal-section,
+.audio-workstation-panel {
+  background: var(--panel-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35), 0 0 1px rgba(255, 255, 255, 0.2) !important;
+  border-radius: 20px !important;
+  animation: borderGlow 12s infinite ease-in-out;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  will-change: border-color, box-shadow;
+}
+
+@keyframes borderGlow {
+  0% {
+    border-color: rgba(255, 255, 255, 0.10) !important;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35), 0 0 1px rgba(255, 255, 255, 0.2) !important;
+  }
+  50% {
+    border-color: rgba(226, 135, 67, 0.18) !important; /* Soft warm orange glow */
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.40), 0 0 8px rgba(226, 135, 67, 0.12) !important;
+  }
+  100% {
+    border-color: rgba(255, 255, 255, 0.10) !important;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35), 0 0 1px rgba(255, 255, 255, 0.2) !important;
+  }
+}
+
+select option {
+  background-color: #0b0712;
+  color: #ffffff;
 }
 
 .card-title {
@@ -628,15 +697,15 @@ select:disabled {
 
 .video-box {
   flex: 1;
-  background-color: #000;
-  border-radius: 8px;
-  border: 1px solid var(--border-color);
+  background-color: rgba(0, 0, 0, 0.45) !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 0 2px rgba(255, 255, 255, 0.3) !important;
 }
 
 .video-box video {
@@ -1187,7 +1256,7 @@ body:not(.dark-theme) .processing-overlay {
   left: 0;
   width: 100vw;
   height: 100vh;
-  z-index: -1;
+  z-index: -98;
   pointer-events: none;
   display: block;
 }
@@ -1201,7 +1270,7 @@ body:not(.dark-theme) .processing-overlay {
   background: radial-gradient(circle at top, var(--spotlight-color) 0%, transparent 70%);
   clip-path: polygon(40% 0, 60% 0, 100% 100%, 0% 100%);
   pointer-events: none;
-  z-index: -2;
+  z-index: -97;
   transform-origin: top center;
   filter: blur(20px);
   animation: spotlight-sweep 20s ease-in-out infinite alternate;
@@ -1276,4 +1345,106 @@ body:not(.dark-theme) .processing-overlay {
     grid-template-columns: 100%;
     height: auto;
   }
+}
+
+/* =====================================================================
+   Premium Hollywood Studio Visual Enhancements
+   ===================================================================== */
+
+/* Translucent Glass Buttons */
+.btn-primary,
+.btn-sec-action,
+.btn-download-dubbed,
+.btn-theme-toggle,
+.cinema-ticket {
+  backdrop-filter: blur(12px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #ffffff !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Button Hover State (Soft Orange Glow / scale / highlights) */
+.btn-primary:hover:not(:disabled),
+.btn-sec-action:hover,
+.btn-download-dubbed:hover,
+.btn-theme-toggle:hover {
+  background: var(--accent-secondary) !important;
+  color: #0b0712 !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 0 20px rgba(226, 135, 67, 0.35) !important;
+  transform: translateY(-1px) scale(1.02) !important;
+}
+
+.btn-primary:disabled {
+  opacity: 0.35 !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  border-color: rgba(255, 255, 255, 0.05) !important;
+  color: rgba(255, 255, 255, 0.3) !important;
+  cursor: not-allowed !important;
+}
+
+/* Action button text/svg elements */
+.btn-primary:hover .btn-text,
+.btn-primary:hover svg {
+  color: #0b0712 !important;
+}
+
+/* Drop Zone animated dashed border & soft glow on hover */
+.drop-zone {
+  border: 2px dashed rgba(255, 255, 255, 0.15) !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  border-radius: 14px !important;
+  transition: all 0.3s ease !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.drop-zone:hover {
+  border-color: var(--accent-secondary) !important;
+  background: rgba(226, 135, 67, 0.05) !important;
+  box-shadow: inset 0 0 15px rgba(226, 135, 67, 0.08) !important;
+}
+
+/* Soft status badge dots glowing shadows */
+.task-status.status-running {
+  box-shadow: 0 0 12px #6366f1, 0 0 4px #6366f1 !important;
+}
+
+.task-status.status-completed {
+  box-shadow: 0 0 12px #10b981, 0 0 4px #10b981 !important;
+}
+
+.task-status.status-gate {
+  box-shadow: 0 0 12px #f59e0b, 0 0 4px #f59e0b !important;
+}
+
+/* Playback Control Bar updates */
+.playback-controls-bar {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Text and Subtitles readability drop shadows */
+p, label, span, h2, h3, li {
+  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+
+.time-display {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.nav-link {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--accent-secondary-light) !important;
 }
