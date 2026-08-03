@@ -302,7 +302,8 @@ function resetUpload() {
   btnStartDub.disabled = true;
   btnStartDub.querySelector('.btn-text').textContent = "INITIALIZE DUBBING";
   btnStartDub.style.display = 'block';
-  btnStopDub.style.display = 'none';
+  btnStopDub.style.display = 'block';
+  btnStopDub.disabled = true;
   
   // Reset monitor UI
   btnDownloadDubbed.style.display = 'none';
@@ -459,6 +460,11 @@ function updateTaskState(taskEl, status, detail) {
 function startDubbing() {
   if (!projectId) return;
 
+  if (isScanning) {
+    alert("Pipeline has been already started");
+    return;
+  }
+
   // Retrieve setting parameter inputs
   const selectedVoiceTier = document.querySelector('input[name="voice-tier"]:checked');
   const tts = selectedVoiceTier ? selectedVoiceTier.value : 'local_clone';
@@ -479,8 +485,8 @@ function startDubbing() {
   statusBadge.textContent = 'RUNNING MODELS';
   logTerminal.innerHTML = '<div class="log-line system">[SYSTEM] Deploying neural pipeline nodes...</div>';
   
-  btnStartDub.style.display = 'none';
-  btnStopDub.style.display = 'block';
+  btnStartDub.disabled = true;
+  btnStopDub.disabled = false;
   
   resetPipelineTasks();
   updateTaskState(taskAudioExtract, 'running', 'Extracting...');
@@ -582,8 +588,8 @@ function connectSSE() {
       // Hide processing overlay
       processingOverlay.style.display = 'none';
       
-      btnStopDub.style.display = 'none';
-      btnStartDub.style.display = 'block';
+      btnStopDub.disabled = true;
+      btnStartDub.disabled = false;
       
       btnDownloadDubbed.href = job.outputVideo;
       btnDownloadDubbed.style.display = 'flex';
@@ -600,8 +606,8 @@ function connectSSE() {
       // Hide processing overlay
       processingOverlay.style.display = 'none';
       
-      btnStopDub.style.display = 'none';
-      btnStartDub.style.display = 'block';
+      btnStopDub.disabled = true;
+      btnStartDub.disabled = false;
     }
   };
 
@@ -763,10 +769,9 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error(err);
     })
     .finally(() => {
-      btnStopDub.disabled = false;
+      btnStopDub.disabled = true;
       btnStopDub.querySelector('.btn-text').textContent = "STOP PIPELINE";
-      btnStopDub.style.display = 'none';
-      btnStartDub.style.display = 'block';
+      btnStartDub.disabled = false;
     });
   });
 

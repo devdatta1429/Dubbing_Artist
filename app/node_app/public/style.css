@@ -71,11 +71,13 @@ body {
   font-family: var(--font-sans);
   color: var(--text-primary);
   background-color: transparent;
-  height: 100vh;
-  /* Exactly one screen height */
-  overflow: hidden;
+  height: 100vh !important;
+  width: 100vw !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
   /* No scrollbars on body */
-  border: 12px solid rgba(255, 255, 255, 0.05); /* Premium glass outer frame */
+  border: none !important;
   transition: color 0.3s ease, border-color 0.3s ease;
 }
 
@@ -134,8 +136,9 @@ body {
   display: flex;
   gap: 1rem;
   padding: 1rem;
-  height: calc(100vh - 24px);
-  /* Full height minus body border */
+  height: 100vh !important;
+  width: 100vw !important;
+  border: 12px solid rgba(255, 255, 255, 0.05) !important; /* Premium glass outer frame */
   box-sizing: border-box;
   background-color: transparent;
   overflow: hidden;
@@ -853,7 +856,7 @@ body:not(.dark-theme) .processing-overlay {
    ===================================================================== */
 .bottom-grid {
   display: grid;
-  grid-template-columns: 20% 45% 35%; /* Horizontally wider console logs */
+  grid-template-columns: 2fr 4.5fr 3.5fr; /* Prevent overflow by subtracting grid gaps dynamically */
   /* Optimized spacing */
   gap: 0.75rem;
   height: 210px;
@@ -1556,4 +1559,45 @@ p, label, span, h2, h3, li {
 
 .audio-workstation-panel {
   padding-bottom: 1.25rem !important; /* Ensure bottom waveforms are not cropped */
+}
+
+/* Color and active state settings for separate start and stop buttons */
+#btn-start-dub {
+  color: var(--accent-secondary) !important; /* Gold text */
+  border: 1px solid var(--accent-secondary) !important;
+  background: rgba(226, 135, 67, 0.05) !important;
+  transition: all 0.2s ease !important;
+}
+
+#btn-start-dub:hover:not(:disabled) {
+  background: var(--accent-secondary) !important;
+  color: #0b0712 !important;
+  box-shadow: 0 0 15px rgba(226, 135, 67, 0.3) !important;
+}
+
+#btn-start-dub:disabled {
+  color: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.05) !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  cursor: not-allowed !important;
+}
+
+#btn-stop-dub {
+  color: #ef4444 !important; /* Red text */
+  border: 1px solid rgba(239, 68, 68, 0.3) !important;
+  background: rgba(239, 68, 68, 0.05) !important;
+  transition: all 0.2s ease !important;
+}
+
+#btn-stop-dub:hover:not(:disabled) {
+  background: #ef4444 !important;
+  color: #0b0712 !important;
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.3) !important;
+}
+
+#btn-stop-dub:disabled {
+  color: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.05) !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  cursor: not-allowed !important;
 }
