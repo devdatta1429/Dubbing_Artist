@@ -1601,3 +1601,11 @@ p, label, span, h2, h3, li {
   background: rgba(255, 255, 255, 0.02) !important;
   cursor: not-allowed !important;
 }
+
+/* Low blur when pipeline is idle to show background video details */
+body:not(.pipeline-active) .workspace-card,
+body:not(.pipeline-active) .bottom-grid .terminal-section {
+  backdrop-filter: blur(1.5px) saturate(110%) !important;
+  -webkit-backdrop-filter: blur(1.5px) saturate(110%) !important;
+  background: rgba(18, 20, 28, 0.12) !important; /* High transparency */
+}

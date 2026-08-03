@@ -296,6 +296,8 @@ function resetUpload() {
   currentVideoUrl = null;
   isDubbed = false;
   uploadInProgress = false;
+  isScanning = false;
+  document.body.classList.remove('pipeline-active');
   fileInput.value = '';
   fileBadge.style.display = 'none';
   uploadZone.style.display = 'block';
@@ -495,6 +497,7 @@ function startDubbing() {
   processingOverlay.style.display = 'flex';
 
   isScanning = true;
+  document.body.classList.add('pipeline-active');
   particleSystem.material.color.setHex(0x6366f1); // Indigo color for model run
 
   fetch('/api/dub', {
@@ -574,6 +577,7 @@ function connectSSE() {
     if (job.status === 'completed') {
       sseSource.close();
       isScanning = false;
+      document.body.classList.remove('pipeline-active');
       isDubbed = true;
       
       statusBadge.textContent = 'COMPLETED';
@@ -599,6 +603,7 @@ function connectSSE() {
     if (job.status === 'failed') {
       sseSource.close();
       isScanning = false;
+      document.body.classList.remove('pipeline-active');
       statusBadge.textContent = 'FAILED';
       statusBadge.className = 'status-badge failed';
       particleSystem.material.color.setHex(0xef4444);
@@ -769,6 +774,8 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error(err);
     })
     .finally(() => {
+      isScanning = false;
+      document.body.classList.remove('pipeline-active');
       btnStopDub.disabled = true;
       btnStopDub.querySelector('.btn-text').textContent = "STOP PIPELINE";
       btnStartDub.disabled = false;
