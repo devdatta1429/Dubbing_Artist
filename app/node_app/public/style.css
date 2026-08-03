@@ -895,14 +895,13 @@ body:not(.dark-theme) .processing-overlay {
   background-color: var(--panel-bg);
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  padding: 0.75rem 1.1rem 0.75rem 0.75rem !important; /* Extra padding-right to prevent scrollbar overlapping text */
+  padding: 0.75rem !important;
   height: 100%;
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
   transition: background-color 0.3s ease, border-color 0.3s ease;
-  overflow-y: auto !important;
-  scrollbar-width: thin !important;
+  overflow: hidden !important;
 }
 
 .bottom-grid .sidebar-card .panel-header {
@@ -929,6 +928,7 @@ body:not(.dark-theme) .processing-overlay {
   overflow-y: auto;
   flex: 1;
   scrollbar-width: thin;
+  padding-right: 0.75rem !important; /* Move task info aside to clear scrollbar track */
 }
 
 .pipeline-phase {
@@ -1636,4 +1636,31 @@ body:not(.pipeline-active) .bottom-grid .terminal-section {
   backdrop-filter: blur(1.5px) saturate(110%) !important;
   -webkit-backdrop-filter: blur(1.5px) saturate(110%) !important;
   background: rgba(18, 20, 28, 0.12) !important; /* High transparency */
+}
+
+/* Premium WebKit Scrollbars */
+.agent-pipeline-stack::-webkit-scrollbar,
+.terminal-body::-webkit-scrollbar,
+.column-left::-webkit-scrollbar {
+  width: 6px !important;
+  height: 6px !important;
+}
+
+.agent-pipeline-stack::-webkit-scrollbar-track,
+.terminal-body::-webkit-scrollbar-track,
+.column-left::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+.agent-pipeline-stack::-webkit-scrollbar-thumb,
+.terminal-body::-webkit-scrollbar-thumb,
+.column-left::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-radius: 4px !important;
+}
+
+.agent-pipeline-stack::-webkit-scrollbar-thumb:hover,
+.terminal-body::-webkit-scrollbar-thumb:hover,
+.column-left::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3) !important;
 }
