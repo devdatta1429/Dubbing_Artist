@@ -17,6 +17,14 @@ data/projects/
 *.mp3
 *.wav
 *.mp4
+*.mkv
+*.m4v
+*.mov
+*.jpg
+*.jpeg
+*.png
+*.webp
+
 
 # IDE
 .vscode/
