@@ -61,8 +61,8 @@ body.dark-theme {
 }
 
 /* Base Reset */
-* {
-  box-sizing: border-box;
+html, body, * {
+  box-sizing: border-box !important;
   margin: 0;
   padding: 0;
 }
@@ -155,7 +155,7 @@ body {
   height: 100%;
   scrollbar-width: thin;
   padding-right: 0.25rem;
-  padding-bottom: 0.5rem;
+  padding-bottom: 1.5rem !important; /* Ensure sidebar content is not cropped when scrolled */
 }
 
 /* 3. Right Column player workspace (80% Width) */
@@ -166,6 +166,7 @@ body {
   flex-direction: column;
   gap: 0.75rem;
   height: 100%;
+  padding-bottom: 8px !important; /* Prevent bottom grid cards from getting cropped */
   overflow: hidden;
 }
 
@@ -1542,4 +1543,17 @@ p, label, span, h2, h3, li {
   background: transparent !important;
   box-shadow: none !important;
   transform: scale(1.1) !important;
+}
+
+/* Card inner paddings updates to prevent bottom cropping */
+.bottom-grid .terminal-section {
+  padding-bottom: 8px !important;
+}
+
+.terminal-body {
+  padding-bottom: 1.5rem !important; /* Ensure log lines are not cropped at the bottom of the scroll */
+}
+
+.audio-workstation-panel {
+  padding-bottom: 1.25rem !important; /* Ensure bottom waveforms are not cropped */
 }
