@@ -8,6 +8,7 @@ const fileBadge = document.getElementById('file-badge');
 const fileNameSpan = document.getElementById('selected-file-name');
 const btnClearFile = document.getElementById('btn-clear-file');
 const btnStartDub = document.getElementById('btn-start-dub');
+const btnStopDub = document.getElementById('btn-stop-dub');
 const monitorPanel = document.getElementById('monitor-panel');
 const statusBadge = document.getElementById('status-badge');
 const logTerminal = document.getElementById('log-terminal');
@@ -300,6 +301,8 @@ function resetUpload() {
   uploadZone.style.display = 'block';
   btnStartDub.disabled = true;
   btnStartDub.querySelector('.btn-text').textContent = "INITIALIZE DUBBING";
+  btnStartDub.style.display = 'block';
+  btnStopDub.style.display = 'none';
   
   // Reset monitor UI
   btnDownloadDubbed.style.display = 'none';
@@ -476,6 +479,9 @@ function startDubbing() {
   statusBadge.textContent = 'RUNNING MODELS';
   logTerminal.innerHTML = '<div class="log-line system">[SYSTEM] Deploying neural pipeline nodes...</div>';
   
+  btnStartDub.style.display = 'none';
+  btnStopDub.style.display = 'block';
+  
   resetPipelineTasks();
   updateTaskState(taskAudioExtract, 'running', 'Extracting...');
 
@@ -576,6 +582,9 @@ function connectSSE() {
       // Hide processing overlay
       processingOverlay.style.display = 'none';
       
+      btnStopDub.style.display = 'none';
+      btnStartDub.style.display = 'block';
+      
       btnDownloadDubbed.href = job.outputVideo;
       btnDownloadDubbed.style.display = 'flex';
     }
@@ -590,6 +599,9 @@ function connectSSE() {
       
       // Hide processing overlay
       processingOverlay.style.display = 'none';
+      
+      btnStopDub.style.display = 'none';
+      btnStartDub.style.display = 'block';
     }
   };
 
@@ -731,6 +743,32 @@ document.addEventListener('DOMContentLoaded', () => {
   setupThemeToggle();
 
   btnStartDub.addEventListener('click', startDubbing);
+
+  btnStopDub.addEventListener('click', () => {
+    if (!projectId) return;
+    btnStopDub.disabled = true;
+    btnStopDub.querySelector('.btn-text').textContent = "STOPPING...";
+
+    fetch('/api/stop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ projectId })
+    })
+    .then(res => res.json())
+    .then(data => {
+      logTerminal.innerHTML += `<div class="log-line system">[SYSTEM] Cancellation request sent. Pipeline terminated.</div>`;
+      logTerminal.scrollTop = logTerminal.scrollHeight;
+    })
+    .catch(err => {
+      console.error(err);
+    })
+    .finally(() => {
+      btnStopDub.disabled = false;
+      btnStopDub.querySelector('.btn-text').textContent = "STOP PIPELINE";
+      btnStopDub.style.display = 'none';
+      btnStartDub.style.display = 'block';
+    });
+  });
 
   // Slow down the background video to make it calm and pleasant
   const bgVideo = document.getElementById('bg-video');

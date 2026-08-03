@@ -56,6 +56,9 @@ const jobs = {};
 // Active client SSE connections
 const sseClients = {};
 
+// Active Python subprocesses
+const activeProcesses = {};
+
 // Helper to broadcast job updates to subscribed SSE clients
 function broadcastUpdate(projectId) {
   const job = jobs[projectId];
@@ -148,6 +151,9 @@ app.post('/api/dub', (req, res) => {
     env: { ...process.env, PYTHONUNBUFFERED: '1' }
   });
 
+  // Track active process instance
+  activeProcesses[projectId] = pyProcess;
+
   pyProcess.stdout.on('data', (data) => {
     const lines = data.toString().split('\n');
     lines.forEach(line => {
@@ -211,6 +217,8 @@ app.post('/api/dub', (req, res) => {
 
   pyProcess.on('close', (code) => {
     console.log(`Python process exited with code ${code}`);
+    delete activeProcesses[projectId]; // Remove process track
+    
     if (code !== 0 && job.status !== 'completed') {
       job.status = 'failed';
       job.currentStage = 'Error';
@@ -230,6 +238,30 @@ app.post('/api/dub', (req, res) => {
   });
 
   return res.json({ message: 'Dubbing started', projectId });
+});
+
+// 4. Cancel/Stop Dubbing Endpoint
+app.post('/api/stop', (req, res) => {
+  const { projectId } = req.body;
+  if (!projectId || !jobs[projectId]) {
+    return res.status(404).json({ error: 'Project not found' });
+  }
+
+  const job = jobs[projectId];
+  const pyProcess = activeProcesses[projectId];
+
+  if (pyProcess) {
+    console.log(`Stopping python execution process for project ${projectId}...`);
+    pyProcess.kill('SIGTERM');
+    delete activeProcesses[projectId];
+  }
+
+  job.status = 'failed';
+  job.currentStage = 'Stopped';
+  job.logs.push('[SYSTEM] Dubbing pipeline stopped by user.');
+  broadcastUpdate(projectId);
+
+  return res.json({ message: 'Pipeline stopped successfully' });
 });
 
 // 3. SSE Job Status Endpoint
