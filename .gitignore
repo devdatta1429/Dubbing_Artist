@@ -11,19 +11,19 @@ __pycache__/
 .env
 
 # Generated project data
-data/projects/
+# data/projects/
 
-# Audio/video test files
-*.mp3
-*.wav
-*.mp4
-*.mkv
-*.m4v
-*.mov
-*.jpg
-*.jpeg
-*.png
-*.webp
+# # Audio/video test files
+# *.mp3
+# *.wav
+# *.mp4
+# *.mkv
+# *.m4v
+# *.mov
+# *.jpg
+# *.jpeg
+# *.png
+# *.webp
 
 
 # IDE
@@ -37,3 +37,10 @@ Thumbs.db
 node_modules/
 node_dist/
 app/node_app/node_modules/
+
+
+
+eleven_test.mp3
+refernce_images/
+sarah_test.mp3
+xtts_test.wav

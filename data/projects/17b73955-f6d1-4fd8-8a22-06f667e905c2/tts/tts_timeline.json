@@ -1,0 +1,72 @@
+[
+  {
+    "segment_id": 1,
+    "start": 3.22,
+    "end": 21.62,
+    "duration": 18.400000000000002,
+    "source_text": "Father, all my life, my bonds at every call, to honor duty, is given me something I never sawed.",
+    "speaker": "SPEAKER_00",
+    "translated_text": "पिता, मेरे पूरे जीवन में, हर आह्वान पर मेरे बंधनों ने, कर्तव्य का सम्मान करने के लिए, मुझे कुछ ऐसा दिया है जो मैंने कभी नहीं देखा था।",
+    "tts_audio": "segment_0001.mp3",
+    "tts_duration": 11.088,
+    "status": "tts_completed",
+    "target_duration": 18.400000000000002,
+    "tts_provider": "edge-tts"
+  },
+  {
+    "segment_id": 2,
+    "start": 21.62,
+    "end": 37.41,
+    "duration": 15.789999999999996,
+    "source_text": "A child, found out by the storm, burned me the strength of their whole fathers,",
+    "speaker": "SPEAKER_00",
+    "translated_text": "तूफ़ान से मिले एक बच्चे ने मुझे अपने सभी पिताओं की ताकत जला दी,",
+    "tts_audio": "segment_0002.mp3",
+    "tts_duration": 6.096,
+    "status": "tts_completed",
+    "target_duration": 15.789999999999996,
+    "tts_provider": "edge-tts"
+  },
+  {
+    "segment_id": 3,
+    "start": 37.41,
+    "end": 46.83,
+    "duration": 9.420000000000002,
+    "source_text": "so that I may fight once more, defeat one more enemy, and return home to her,",
+    "speaker": "SPEAKER_00",
+    "translated_text": "ताकि मैं एक बार फिर लड़ सकूं, एक और शत्रु को हरा सकूं, और उसके पास घर लौट सकूं,",
+    "tts_audio": "segment_0003.mp3",
+    "tts_duration": 7.32,
+    "status": "tts_completed",
+    "target_duration": 9.420000000000002,
+    "tts_provider": "edge-tts"
+  },
+  {
+    "segment_id": 4,
+    "start": 46.83,
+    "end": 52.98,
+    "duration": 6.149999999999999,
+    "source_text": "not as a warrior, but as warmth, to teach her not battle.",
+    "speaker": "SPEAKER_00",
+    "translated_text": "एक योद्धा के रूप में नहीं, बल्कि गर्मजोशी के रूप में, उसे युद्ध नहीं करना सिखाएं।",
+    "tts_audio": "segment_0004.mp3",
+    "tts_duration": 6.984,
+    "status": "tts_completed",
+    "target_duration": 6.149999999999999,
+    "tts_provider": "edge-tts"
+  },
+  {
+    "segment_id": 5,
+    "start": 52.98,
+    "end": 59.03,
+    "duration": 6.050000000000004,
+    "source_text": "The kind I never knew, please fight my worth.",
+    "speaker": "SPEAKER_00",
+    "translated_text": "जिस तरह का मैं कभी नहीं जानता था, कृपया मेरी योग्यता से लड़ें।",
+    "tts_audio": "segment_0005.mp3",
+    "tts_duration": 5.688,
+    "status": "tts_completed",
+    "target_duration": 6.050000000000004,
+    "tts_provider": "edge-tts"
+  }
+]
